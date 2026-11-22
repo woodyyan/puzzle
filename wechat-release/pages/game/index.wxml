@@ -1,0 +1,45 @@
+<view class="screen game-screen" style="height: {{screenHeight}}px;">
+  <view class="topbar game-topbar">
+    <button class="icon-button" bindtap="onChooseChapter" hover-class="pressed" aria-label="返回选关">‹</button>
+    <view class="game-heading"><text class="page-title">{{title}}</text><text class="grid-label">{{gridLabel}}</text></view>
+    <button class="toggle-button {{muted ? 'off' : ''}}" bindtap="onToggleSound" hover-class="pressed">声音<text>{{muted ? '关' : '开'}}</text></button>
+    <button class="toggle-button {{fxOn ? '' : 'off'}}" bindtap="onToggleFx" hover-class="pressed">动效<text>{{fxOn ? '开' : '关'}}</text></button>
+  </view>
+  <view class="hud">
+    <view class="stat"><text class="stat-value">{{lv}} / {{total}}</text><text class="stat-label">当前页</text></view>
+    <view class="stat"><text class="stat-value">{{moves}}</text><text class="stat-label">步数</text></view>
+    <view class="stat time-stat"><text class="stat-value">{{clock}}</text><text class="stat-label">用时</text></view>
+  </view>
+  <view id="board-wrap" class="board-wrap">
+    <view class="board-shell" style="width: {{boardWidth}}px; height: {{boardHeight}}px;">
+      <canvas id="puzzle-canvas" type="2d" class="puzzle-canvas" style="width: {{boardWidth}}px; height: {{boardHeight}}px;" catchtouchstart="onTouchStart" catchtouchmove="onTouchMove" catchtouchend="onTouchEnd" catchtouchcancel="onTouchCancel"></canvas>
+    </view>
+    <view class="loading-panel" wx:if="{{loading}}"><view class="loading-dot"></view><text>{{loadingText}}</text></view>
+  </view>
+  <view class="game-tip">{{completed ? '故事已拼好，慢慢欣赏这一刻' : '拖动相邻图块，拼对后会连成一组'}}</view>
+  <view class="game-footer safe-bottom" wx:if="{{!completed}}">
+    <button class="button ghost" bindtap="onHint" disabled="{{loading}}" hover-class="pressed">提示</button>
+    <button class="button peek-button" bindtouchstart="onPeekStart" catchtouchmove="onPeekMove" bindtouchend="onPeekEnd" bindtouchcancel="onPeekEnd" disabled="{{loading}}" hover-class="pressed">按住看原图</button>
+    <button class="button ghost" bindtap="onShuffle" disabled="{{loading}}" hover-class="pressed">重排</button>
+  </view>
+  <view class="game-footer safe-bottom" wx:else>
+    <button class="button ghost" bindtap="onOpenSheet" hover-class="pressed">过关结果</button>
+    <button class="button" wx:if="{{hasNext}}" bindtap="onNext" hover-class="pressed">下一页</button>
+    <button class="button" wx:else bindtap="onChooseChapter" hover-class="pressed">返回选关</button>
+  </view>
+</view>
+<view class="win-overlay" wx:if="{{completed && sheetOpen}}">
+  <view class="win-scrim" bindtap="onCollapseSheet"></view>
+  <view class="win-sheet safe-bottom" catchtouchmove="onSheetTouch">
+    <button class="collapse-button" bindtap="onCollapseSheet" hover-class="pressed">⌄ 收起欣赏</button>
+    <text class="win-heading">{{hasNext ? '这一页，拼好啦' : '故事，完整啦'}}</text>
+    <view class="win-stars"><text class="win-star {{item.on ? 'on' : ''}}" wx:for="{{winStars}}" wx:key="id">★</text></view>
+    <view class="win-caption" wx:if="{{caption}}">{{caption}}</view>
+    <text class="win-info">步数 {{moves}} · 用时 {{clock}}</text>
+    <button class="button win-main" wx:if="{{hasNext}}" bindtap="onNext" hover-class="pressed">下一页</button>
+    <view class="win-sub">
+      <button class="button ghost" bindtap="onReplay" hover-class="pressed">再玩一次</button>
+      <button class="button ghost" bindtap="onChooseChapter" hover-class="pressed">选关</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,29 @@
+<view class="screen chapter-screen">
+  <view class="topbar">
+    <button class="icon-button" bindtap="onBack" hover-class="pressed" aria-label="返回首页">‹</button>
+    <view class="page-title">{{title}}</view>
+    <button class="button read-button" bindtap="onRead" hover-class="pressed">阅读</button>
+  </view>
+  <view class="chapter-summary">已完成 {{completed}} / {{total}} 页 · 拼好相邻图块会自动合并</view>
+  <scroll-view class="map-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+    <view class="chapter-map safe-bottom">
+      <view class="map-line"></view>
+      <view class="map-node {{item.side}} {{item.state}}" wx:for="{{nodes}}" wx:key="lv" data-lv="{{item.lv}}" bindtap="onLevelTap" hover-class="pressed">
+        <view class="map-circle">
+          <text wx:if="{{item.unlocked}}">{{item.lv}}</text>
+          <view wx:else class="lock-icon"><view class="lock-arch"></view><view class="lock-body"></view></view>
+        </view>
+        <block wx:if="{{item.done}}">
+          <view class="map-link"></view>
+          <view class="map-thumb">
+            <image src="{{item.thumb}}" mode="aspectFill" lazy-load="{{true}}" webp="{{true}}" data-index="{{index}}" bindload="onThumbnailLoad" />
+            <text class="map-stars">{{item.starsText}}</text>
+          </view>
+        </block>
+        <text wx:elif="{{item.current}}" class="node-label">从这里继续</text>
+        <text wx:else class="node-label">第 {{item.lv}} 页</text>
+      </view>
+      <view class="map-end">{{completed === total ? '这一段故事，已完整收藏' : '沿着小路，解锁下一页故事'}}</view>
+    </view>
+  </scroll-view>
+</view>

@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ef">
+<title>拼图闯关</title>
+<style>
+  :root{
+    --bg:#f6f2ec; --panel:#ffffff; --ink:#34322e; --muted:#8b877d;
+    --line:rgba(0,0,0,.08); --accent:#ef7d4f; --accent-d:#e76a3a;
+    --accent2:#27b08a; --gold:#f0b24a; --seam:#e9e3d8;
+    --shadow:0 6px 18px rgba(120,90,60,.12);
+    --shadow-sm:0 3px 10px rgba(120,90,60,.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%; overscroll-behavior-x:none}
+  /* 禁止横向 overscroll 触发浏览器前进/后退手势（Chrome/安卓有效） */
+  html,body{overscroll-behavior:none; overscroll-behavior-x:none}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(125% 90% at 50% 0%, #fbf7f1 0%, #efe8dd 100%);
+    color:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    min-height:100dvh; overscroll-behavior:none;
+    /* 禁止长按选中文字 / 呼出菜单（iOS Safari 需 -webkit- 前缀），避免长按干扰拖拽 */
+    -webkit-user-select:none; user-select:none;
+    -webkit-touch-callout:none;
+  }
+  .app{
+    width:100%; max-width:480px; height:100dvh; margin:0 auto;
+    display:flex; flex-direction:column; overflow:hidden;
+    padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
+  }
+  .screen{flex:1 1 auto; display:none; flex-direction:column; min-height:0}
+  .screen.active{display:flex}
+
+  /* ---------- Home ---------- */
+  #home{align-items:center; justify-content:center; gap:22px; text-align:center}
+  .logo{
+    font-size:30px; font-weight:800; letter-spacing:2px;
+    background:linear-gradient(120deg,var(--accent-d),var(--gold));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .logo small{display:block; font-size:13px; font-weight:500; color:var(--muted); letter-spacing:4px; margin-top:8px}
+  .btn{
+    border:none; border-radius:18px; padding:15px 26px; font-size:16px; font-weight:700; letter-spacing:.5px;
+    background:linear-gradient(180deg,var(--accent),var(--accent-d)); color:#fff; cursor:pointer;
+    transition:transform .08s ease, box-shadow .2s, filter .2s;
+    box-shadow:0 8px 18px rgba(231,106,58,.30);
+  }
+  .btn:active{transform:translateY(1px) scale(.97); box-shadow:0 4px 10px rgba(231,106,58,.28)}
+  .btn.ghost{background:var(--panel); color:var(--ink); box-shadow:var(--shadow-sm); border:1px solid var(--line); font-weight:600}
+  .btn.ghost:active{transform:scale(.97); background:#faf7f2}
+  .home-actions{display:flex; flex-direction:column; gap:12px; width:210px}
+
+  /* ---------- Level select ---------- */
+  #select{padding-top:8px}
+  .topbar{display:flex; align-items:center; gap:10px; padding:8px 2px 14px; flex:0 0 auto}
+  .topbar h2{font-size:17px; margin:0; font-weight:600; flex:1}
+  .iconbtn{border:1px solid var(--line); background:var(--panel); border-radius:14px; width:42px; height:42px; font-size:18px; cursor:pointer; color:var(--ink); flex:0 0 auto; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-sm); transition:transform .08s, background .2s, color .2s}
+  .iconbtn:active{transform:scale(.94)}
+  .iconbtn.muted{background:#efe9e0; color:var(--muted); box-shadow:none}
+  .iconbtn svg{display:block}
+  #btnSound .ico-off{display:none}
+  #btnSound.muted .ico-on{display:none}
+  #btnSound.muted .ico-off{display:inline}
+  .levels{flex:1 1 auto; overflow-y:auto; display:grid; grid-template-columns:repeat(4,1fr); gap:10px; padding:2px 2px 20px; align-content:start; min-height:0}
+  .lvcell{
+    aspect-ratio:1; border-radius:20px; border:1px solid var(--line); background:var(--panel);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    font-size:20px; font-weight:800; cursor:pointer; position:relative; overflow:hidden;
+    box-shadow:var(--shadow-sm); transition:transform .1s ease, box-shadow .2s;
+  }
+  .lvcell:active{transform:scale(.95); box-shadow:var(--shadow)}
+  .lvcell .num{font-size:22px; font-weight:800; color:var(--ink); line-height:1}
+  .lvcell .grid{font-size:10px; color:var(--muted); font-weight:500}
+  .lvcell.locked{opacity:.45; filter:grayscale(.3)}
+  .lvcell.locked .num{color:var(--muted)}
+  .lvcell.done{border-color:var(--accent2); background:linear-gradient(180deg,#fff,#f0fbf7)}
+  .lvcell .stars{font-size:10px; color:var(--gold); letter-spacing:1px; height:12px}
+  .lvcell .lock{position:absolute; top:6px; right:8px; font-size:13px; opacity:.5}
+
+  /* ---------- Game ---------- */
+  #game{padding-top:8px}
+  .hud{display:flex; align-items:stretch; gap:8px; padding:4px 2px 10px; flex:0 0 auto}
+  /* 芯片按内容定宽 + 给足最小宽度，不再等分挤压；“用时”额外加宽，完整显示 12:34 这类时间 */
+  .hud .stat{flex:0 0 auto; min-width:72px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:7px 9px; display:flex; align-items:center; justify-content:center; gap:7px; box-shadow:var(--shadow-sm)}
+  .hud .stat.time{min-width:90px}
+  .hud .stat .s-ico{font-size:17px; line-height:1; flex:0 0 auto; filter:drop-shadow(0 1px 1px rgba(0,0,0,.06))}
+  .hud .stat .s-body{display:flex; flex-direction:column; min-width:0; line-height:1.12; overflow:hidden}
+  .hud .stat .s-body b{color:var(--ink); font-size:15px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums}
+  .hud .stat .s-body em{font-style:normal; color:var(--muted); font-size:10px; font-weight:500}
+  .hud .spacer{flex:1 1 auto; min-width:6px}
+  /* iPhone 14 等窄屏：适度收紧但保留芯片最小宽度，确保用时不被裁成省略号 */
+  @media (max-width:400px){
+    .hud{gap:5px}
+    .hud .stat{min-width:56px; padding:6px 5px; gap:5px}
+    .hud .stat.time{min-width:76px}
+    .hud .stat .s-ico{font-size:14px}
+    .hud .stat .s-body b{font-size:14px}
+    .hud .stat .s-body em{font-size:9px}
+    .hud .iconbtn{width:36px; height:36px; flex-basis:36px}
+  }
+  .boardwrap{flex:1 1 auto; display:flex; align-items:center; justify-content:center; min-height:0; overflow:hidden; padding:2px 0; position:relative}
+  .board{
+    position:relative; width:100%; max-width:100%; max-height:100%;
+    display:grid; gap:0; background:var(--seam); border-radius:18px;
+    border:3px solid #fff; box-shadow:0 12px 30px rgba(120,90,60,.20);
+    touch-action:none; user-select:none; overflow:hidden;
+  }
+  .piece{
+    position:relative; background:var(--seam); cursor:grab;
+    touch-action:none; user-select:none;
+  }
+  .piece.lifting{z-index:30}
+  .piece .face{
+    position:absolute; left:0; top:0; right:0; bottom:0;
+    background-repeat:no-repeat; border-radius:0;
+    touch-action:none; user-select:none;
+  }
+  /* 缝：覆盖在碎片上层的“描边”遮罩，只遮挡图像边缘、不裁剪内容；
+     合并（同组）时该侧不画遮罩 -> 两块严丝合缝、图像完整对齐 */
+  .piece .seam{
+    position:absolute; left:0; top:0; right:0; bottom:0;
+    pointer-events:none; border-radius:0;
+  }
+  .piece.lifting{transform:scale(1.03)}
+  .piece.lifting .face{box-shadow:0 10px 26px rgba(0,0,0,.32)}
+  .piece.hint .face{outline:3px solid var(--accent2); outline-offset:-3px; z-index:5}
+
+  .footer{display:flex; gap:8px; padding:10px 2px calc(12px + env(safe-area-inset-bottom)); flex:0 0 auto}
+  .footer .btn{flex:1 1 0; min-width:0; padding:12px 0; font-size:14px; display:flex; align-items:center; justify-content:center; gap:6px; border-radius:16px}
+  .footer .btn .e{font-size:17px; line-height:1}
+  .footer .btn:active{transform:scale(.97)}
+
+  /* peek overlay（看原图：全屏遮罩） */
+  .overlay{position:fixed; inset:0; background:rgba(20,18,16,.82); display:none; align-items:center; justify-content:center; z-index:100; padding:24px}
+  .overlay.active{display:flex}
+  .peekimg{max-width:88%; max-height:80%; border-radius:14px; box-shadow:0 10px 40px rgba(0,0,0,.5)}
+
+  /* 过关：底部 sheet + 透出完整拼图，可收起欣赏 */
+  .winOverlay{position:fixed; inset:0; z-index:100; display:none; align-items:flex-end; justify-content:center; padding:0}
+  .winOverlay.active{display:flex}
+  .winScrim{position:absolute; inset:0; background:linear-gradient(to bottom, rgba(12,10,8,0) 36%, rgba(12,10,8,.5) 100%); -webkit-tap-highlight-color:transparent}
+  .winNextFloat{position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); display:none;
+    border:none; border-radius:999px; padding:13px 30px; font-size:16px; font-weight:700; color:#fff;
+    background:linear-gradient(120deg,var(--accent),var(--accent-d)); box-shadow:0 8px 24px rgba(216,90,48,.42); cursor:pointer}
+  .winOverlay.collapsed .winNextFloat{display:block; animation:winPop .3s ease}
+  .winSheet{position:relative; width:100%; max-width:440px; box-sizing:border-box; margin:0 auto;
+    background:var(--panel); border-radius:26px 26px 0 0; padding:12px 22px calc(22px + env(safe-area-inset-bottom));
+    box-shadow:0 -12px 44px rgba(40,25,10,.32); text-align:center;
+    transform:translateY(0); transition:transform .34s cubic-bezier(.2,.85,.25,1)}
+  .winOverlay.collapsed .winSheet{transform:translateY(112%)}
+  .winCollapse{position:absolute; top:8px; left:50%; transform:translateX(-50%);
+    min-width:132px; height:30px; border:1px solid rgba(0,0,0,.07); border-radius:999px;
+    background:#f2ede3; color:#6b675f; font-size:12px; font-weight:700; letter-spacing:.5px;
+    display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;
+    box-shadow:var(--shadow-sm)}
+  .winCollapse:active{transform:translateX(-50%) scale(.95)}
+  .winCollapse .chev{font-size:15px; line-height:1; margin-top:-2px}
+  .winEmoji{font-size:30px; margin-top:32px; animation:winPop .42s ease}
+  .winSheet h3{margin:2px 0 4px; font-size:25px; font-weight:800; background:linear-gradient(120deg,var(--accent-d),var(--gold)); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .winSheet .bigstars{font-size:34px; color:var(--gold); letter-spacing:4px; margin:8px 0; text-shadow:0 2px 6px rgba(240,178,74,.35)}
+  .winSheet p{color:var(--muted); font-size:14px; margin:4px 0 18px}
+  .winMain{width:100%; padding:14px 0; font-size:16px; border-radius:16px}
+  .winSub{display:flex; gap:10px; margin-top:10px}
+  .winSub .btn{flex:1; padding:12px 0; font-size:14px; border-radius:16px}
+  @keyframes winPop{0%{transform:scale(.6); opacity:0} 100%{transform:scale(1); opacity:1}}
+
+  /* ---------- Juice：合并粒子 / 连击徽章 / 落位回弹 / 星级弹出 ---------- */
+  .fxlayer{position:absolute; inset:0; pointer-events:none; z-index:60}
+  .particle{position:absolute; width:7px; height:7px; border-radius:50%; pointer-events:none;
+    animation:pfly .55s ease-out forwards}
+  @keyframes pfly{to{transform:translate(var(--dx),var(--dy)) scale(.25); opacity:0}}
+  .combo{position:absolute; z-index:61; font-size:19px; font-weight:800; color:var(--accent);
+    pointer-events:none; text-shadow:0 2px 8px rgba(216,90,48,.4);
+    animation:cpop .65s ease-out forwards}
+  @keyframes cpop{0%{transform:translate(-50%,-50%) scale(.4); opacity:0}
+    25%{transform:translate(-50%,-50%) scale(1.3); opacity:1}
+    100%{transform:translate(-50%,-160%) scale(1); opacity:0}}
+  .piece.snap{animation:snapz .14s ease-out}
+  @keyframes snapz{0%{transform:scale(1.07)} 100%{transform:scale(1)}}
+  .winSheet .bigstars span{display:inline-block; opacity:.22; transform:scale(.6)}
+  .winSheet .bigstars span.on{opacity:1; transform:scale(1)}
+  .winSheet .bigstars span.on.anim{animation:starpop .45s cubic-bezier(.2,1.5,.4,1) both; animation-delay:var(--d,0s)}
+  @keyframes starpop{0%{transform:scale(.2) rotate(-40deg); opacity:0}
+    100%{transform:scale(1) rotate(0); opacity:1}}
+
+  /* ---------- 主题列表（首页） ---------- */
+  .themelist{flex:1 1 auto; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding:6px 2px 10px; min-height:0}
+  .tcard{background:var(--panel); border-radius:20px; overflow:hidden; box-shadow:var(--shadow);
+    border:1px solid var(--line); cursor:pointer; transition:transform .1s ease;
+    display:flex; flex-direction:column; flex:0 0 auto}
+  .tcard:active{transform:scale(.98)}
+  .tcard .cover{width:100%; height:clamp(72px,11vh,120px); object-fit:cover; display:block; background:var(--seam); flex:0 0 auto}
+  .tcard .t-body{display:flex; align-items:center; gap:10px; padding:9px 14px 11px; flex:0 0 auto}
+  .tcard .t-title{font-weight:800; font-size:16px}
+  .tcard .t-sub{font-size:11px; color:var(--muted); margin-top:2px}
+  .tcard .t-prog{margin-left:auto; text-align:right; font-size:12px; color:var(--muted); flex:0 0 auto}
+  .tcard .t-prog b{color:var(--accent); font-size:16px}
+  .tcard .t-bar{height:5px; background:var(--seam); border-radius:99px; overflow:hidden; margin-top:6px}
+  .tcard .t-bar i{display:block; height:100%; background:linear-gradient(90deg,var(--gold),var(--accent)); border-radius:99px}
+  .home-reset{text-align:center; padding:0 0 calc(14px + env(safe-area-inset-bottom)); font-size:12px}
+  .home-reset button{border:none; background:none; color:var(--muted); font-size:12px; cursor:pointer; text-decoration:underline}
+
+  /* ---------- 章节地图 ---------- */
+  .mapcol{flex:1 1 auto; overflow-y:auto; padding:26px 0 48px; min-height:0; position:relative}
+  .mapcol::before{content:""; position:absolute; left:50%; top:0; bottom:0; width:0;
+    border-left:3px dashed rgba(0,0,0,.10)}
+  .mapnode{display:flex; align-items:center; justify-content:space-between; gap:12px; width:230px; margin:0 auto 20px; position:relative}
+  .mapnode:nth-child(odd){transform:translateX(-34px)}
+  .mapnode:nth-child(even){transform:translateX(34px)}
+  .mcircle{width:54px; height:54px; border-radius:50%; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:18px; border:3px solid #fff; box-shadow:var(--shadow); background:var(--panel); color:var(--ink);
+    position:relative; z-index:1}
+  .mapnode.done .mcircle{background:linear-gradient(135deg,#ffe9c2,#ffd88a); color:#8a5a00}
+  .mapnode.cur .mcircle{background:linear-gradient(135deg,var(--accent),var(--accent-d)); color:#fff; animation:mpulse 1.6s ease-in-out infinite}
+  .mapnode.locked{opacity:.55}
+  .mapnode.locked .mcircle{color:var(--muted)}
+  /* 圆钮与缩略图之间的虚线连接带（两端钻进两侧元素底下，像钉在一起） */
+  .mlink{flex:1 1 auto; height:0; border-top:2px dashed rgba(232,165,60,.55); margin:0 -8px; z-index:0}
+  /* 已通关页面的右侧缩略图（星级角标叠加在底部） */
+  .mthumb{position:relative; z-index:1; width:62px; height:92px; border-radius:12px; overflow:hidden;
+    flex:0 0 auto; border:2px solid #fff; box-shadow:var(--shadow); background:var(--seam);
+    animation:thumbIn .32s ease}
+  .mthumb img{width:100%; height:100%; object-fit:cover; display:block}
+  .mthumb .mstars{position:absolute; left:0; right:0; bottom:0; padding:10px 0 3px; text-align:center;
+    font-size:11px; color:var(--gold); letter-spacing:1px; line-height:1;
+    background:linear-gradient(to top, rgba(20,15,10,.6), rgba(20,15,10,0)); text-shadow:0 1px 2px rgba(0,0,0,.55)}
+  @keyframes thumbIn{0%{transform:scale(.75); opacity:0} 100%{transform:scale(1); opacity:1}}
+  @keyframes mpulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.1)}}
+  .chapter-read{margin:0 2px 8px}
+
+  /* ---------- 过关剧情字幕 ---------- */
+  .winSheet .winCaption{color:var(--ink); font-size:15px; line-height:1.6; margin:2px 0 14px;
+    padding:10px 14px; background:#faf6ef; border-radius:14px; font-weight:600}
+
+  /* ---------- 漫画阅读模式 ---------- */
+  .reader{position:fixed; inset:0; background:#171310; z-index:120; display:none; flex-direction:column}
+  .reader.active{display:flex}
+  .readerTop{display:flex; align-items:center; gap:12px; padding:calc(10px + env(safe-area-inset-top)) 14px 8px; color:#fff; flex:0 0 auto}
+  .readerTop .rt-title{font-weight:700; font-size:15px}
+  .readerTop .iconbtn{background:rgba(255,255,255,.12); border-color:transparent; color:#fff}
+  .readerTrack{flex:1 1 auto; display:flex; overflow-x:auto; scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch; min-height:0}
+  .rpage{flex:0 0 100%; height:100%; scroll-snap-align:center; display:flex; align-items:center; justify-content:center; padding:8px}
+  .rpage img{max-width:100%; max-height:100%; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,.5); object-fit:contain}
+  .rlock{color:#8a857c; text-align:center; font-size:13px; line-height:1.9}
+  .rlock .big{font-size:40px; display:block; margin-bottom:6px; opacity:.6}
+  .readerCap{padding:10px 22px calc(14px + env(safe-area-inset-bottom)); color:#f5efe4; text-align:center; flex:0 0 auto}
+  .readerCap .cap{font-size:15px; line-height:1.6; min-height:24px}
+  .readerCap .num{opacity:.45; font-size:12px; margin-top:4px}
+  .hidden-preload{position:absolute; width:0; height:0; overflow:hidden}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Home：主题（剧情）列表 -->
+  <section id="home" class="screen active">
+    <div class="topbar"><h2>拼图故事集</h2></div>
+    <div class="themelist" id="themeList"></div>
+    <div class="home-reset"><button id="btnReset">重置全部进度</button></div>
+  </section>
+
+  <!-- Chapter：章节地图（路径节点 = 每一页） -->
+  <section id="chapter" class="screen">
+    <div class="topbar">
+      <button class="iconbtn" id="chapterBack">‹</button>
+      <h2 id="chapterTitle">章节</h2>
+      <div class="spacer"></div>
+      <button class="btn chapter-read" id="btnReader">📖 阅读</button>
+    </div>
+    <div class="mapcol" id="mapCol"></div>
+  </section>
+
+  <!-- Game -->
+  <section id="game" class="screen">
+    <div class="hud">
+      <button class="iconbtn" id="gameBack" title="返回">‹</button>
+      <div class="stat"><span class="s-ico">🏁</span><span class="s-body"><b id="hudLevel">1</b><em>关卡</em></span></div>
+      <div class="stat"><span class="s-ico">👣</span><span class="s-body"><b id="hudMoves">0</b><em>步数</em></span></div>
+      <div class="stat time"><span class="s-ico">⏱️</span><span class="s-body"><b id="hudTime">0:00</b><em>用时</em></span></div>
+      <div class="spacer"></div>
+      <button class="iconbtn" id="btnSound" title="音效：开" aria-label="音效开关">
+        <svg class="ico-on" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8 8 0 0 1 0 12"/></svg>
+        <svg class="ico-off" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><line x1="16" y1="9" x2="21" y2="15"/><line x1="21" y1="9" x2="16" y2="15"/></svg>
+      </button>
+      <button class="iconbtn" id="btnFx" title="动效：开" aria-label="动效开关">✨</button>
+    </div>
+    <div class="boardwrap"><div class="board" id="board"></div><div class="fxlayer" id="fxLayer"></div></div>
+    <div class="footer">
+      <button class="btn ghost" id="btnPeek"><span class="e">👁️</span>看原图</button>
+      <button class="btn ghost" id="btnHint"><span class="e">💡</span>提示</button>
+      <button class="btn ghost" id="btnRestart"><span class="e">🔀</span>重排</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="overlay" id="peekOverlay"><img class="peekimg" id="peekImg" alt="原图"></div>
+<div class="winOverlay" id="winOverlay">
+  <div class="winScrim" id="winScrim"></div>
+  <button class="winNextFloat" id="winNextFloat">下一关 →</button>
+  <div class="winSheet">
+    <button class="winCollapse" id="winCollapse" aria-label="收起以欣赏图片"><span class="chev">︾</span>收起欣赏图片</button>
+    <div class="winEmoji">🎉</div>
+    <h3>过关啦！</h3>
+    <div class="bigstars" id="winStars"><span>★</span><span>★</span><span>★</span></div>
+    <div class="winCaption" id="winCaption"></div>
+    <p id="winInfo"></p>
+    <button class="btn winMain" id="winNext">下一关 →</button>
+    <div class="winSub">
+      <button class="btn ghost" id="winReplay">再玩一次</button>
+      <button class="btn ghost" id="winSelect">选关</button>
+    </div>
+  </div>
+</div>
+
+<div class="hidden-preload" id="preload"></div>
+
+<!-- 漫画阅读模式 -->
+<div class="reader" id="reader">
+  <div class="readerTop">
+    <button class="iconbtn" id="readerClose">‹</button>
+    <span class="rt-title" id="readerTitle">阅读</span>
+  </div>
+  <div class="readerTrack" id="readerTrack"></div>
+  <div class="readerCap">
+    <div class="cap" id="readerCapText"></div>
+    <div class="num" id="readerPageNum"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- 素材与关卡配置 ----------
+  // ---------- 关卡内容：由 manifest.json 驱动（部署后只改清单即可加图/加关） ----------
+  // 内置兜底清单：即使直接双击打开（file:// 下 fetch 受限）也能玩；部署到 Vercel 后
+  // 以仓库里的 manifest.json 为准。添加关卡 = 往 images/ 丢图 + 在 manifest.json 加一行。
+  var CLASSIC_PAGES = [
+    {img:"images/village1.webp",c:7,r:7,caption:"樱花村庄·红衣女孩"},
+    {img:"images/village2.webp",c:7,r:7,caption:"樱花村庄·花匠与狗"},
+    {img:"images/village3.webp",c:7,r:7,caption:"樱花村庄·放风筝"},
+    {img:"images/village4.webp",c:7,r:8,caption:"樱花村庄·撑伞少女"},
+    {img:"images/seaside1.webp",c:7,r:8,caption:"海边·堆沙堡"},
+    {img:"images/seaside2.webp",c:7,r:8,caption:"海边·渔夫与猫"},
+    {img:"images/seaside3.webp",c:7,r:9,caption:"海边·拾贝壳"},
+    {img:"images/seaside4.webp",c:7,r:9,caption:"海边·骑车家庭"},
+    {img:"images/forest1.webp",c:7,r:9,caption:"森林·松鼠与兔"},
+    {img:"images/forest2.webp",c:8,r:10,caption:"森林·廊下读书"},
+    {img:"images/forest3.webp",c:8,r:10,caption:"森林·熊崽与狐"},
+    {img:"images/lake1.webp",c:8,r:10,caption:"星空湖·营火"},
+    {img:"images/lake2.webp",c:8,r:11,caption:"星空湖·独木舟"},
+    {img:"images/lake3.webp",c:8,r:11,caption:"星空湖·观星"},
+    {img:"images/onsen1.webp",c:8,r:11,caption:"雪山温泉·小熊猫"},
+    {img:"images/onsen2.webp",c:8,r:12,caption:"雪山温泉·浴衣少女"},
+    {img:"images/onsen3.webp",c:8,r:12,caption:"雪山温泉·堆雪人"},
+    {img:"images/market1.webp",c:8,r:12,caption:"花园市集·花束"},
+    {img:"images/market2.webp",c:9,r:12,caption:"花园市集·气球"},
+    {img:"images/market3.webp",c:9,r:12,caption:"花园市集·园丁"}
+  ];
+  var BAKERY_PAGES = [
+    {img:"images/bakery/p01.webp",c:7,r:7,caption:"春天，森林里开了一家小小的面包房。"},
+    {img:"images/bakery/p02.webp",c:7,r:7,caption:"他们种下小麦，约定秋天做最大的面包。"},
+    {img:"images/bakery/p03.webp",c:7,r:8,caption:"第一炉面包的香气，飘遍了整座森林。"},
+    {img:"images/bakery/p04.webp",c:7,r:8,caption:"夏天，面包房成了森林里最热闹的地方。"},
+    {img:"images/bakery/p05.webp",c:7,r:9,caption:"雷雨夜，面包房里却比任何时候都温暖。"},
+    {img:"images/bakery/p06.webp",c:7,r:9,caption:"萤火虫的夜里，他们许下秋天的约定。"},
+    {img:"images/bakery/p07.webp",c:8,r:10,caption:"秋天，他们迎来了金色的丰收。"},
+    {img:"images/bakery/p08.webp",c:8,r:10,caption:"用新麦烤的大面包，甜到了每个人心里。"},
+    {img:"images/bakery/p09.webp",c:8,r:11,caption:"初雪落下时，面包房的灯总是亮着。"},
+    {img:"images/bakery/p10.webp",c:9,r:12,caption:"四季轮回，面包房里永远有你的一席之地。"}
+  ];
+  var SKY_PAGES = [
+    {img:"images/sky/p01.webp",c:7,r:7,caption:"旧物店的阁楼上，小狐狸发现了一张残缺的藏宝图。"},
+    {img:"images/sky/p02.webp",c:7,r:7,caption:"他们把旧木船，改成了会飞的船。"},
+    {img:"images/sky/p03.webp",c:7,r:8,caption:"穿过云层的那一刻，世界变小了。"},
+    {img:"images/sky/p04.webp",c:7,r:8,caption:"第一道难关，是会“吃船”的雷暴云墙。"},
+    {img:"images/sky/p05.webp",c:7,r:9,caption:"闯过去才发现，风暴的背后藏着彩虹。"},
+    {img:"images/sky/p06.webp",c:7,r:9,caption:"飞艇受了伤，他们迫降在一座无名小岛。"},
+    {img:"images/sky/p07.webp",c:8,r:10,caption:"岛上的新朋友，帮他们修好了翅膀。"},
+    {img:"images/sky/p08.webp",c:8,r:10,caption:"遗迹深处，藏宝图的缺角找到了答案。"},
+    {img:"images/sky/p09.webp",c:8,r:11,caption:"传说中的宝藏，竟然是一袋会发光的种子。"},
+    {img:"images/sky/p10.webp",c:9,r:12,caption:"把宝藏种下去的地方，会长出新的故事。"}
+  ];
+  var DEEP_PAGES = [
+    {img:"images/deep/p01.webp",c:7,r:7,caption:"海底的珊瑚村庄，被「灯之心」温暖地照亮着。"},
+    {img:"images/deep/p02.webp",c:7,r:7,caption:"那一夜，灯之心突然熄灭了。"},
+    {img:"images/deep/p03.webp",c:7,r:8,caption:"它带着母亲的护身珠，独自游向深处。"},
+    {img:"images/deep/p04.webp",c:7,r:9,caption:"途中，它穿过了沉睡百年的沉船。"},
+    {img:"images/deep/p05.webp",c:7,r:8,caption:"海沟深处，有什么东西正盯着它。"},
+    {img:"images/deep/p06.webp",c:7,r:7,caption:"在最深最黑的地方，它几乎放弃了。"},
+    {img:"images/deep/p07.webp",c:8,r:10,caption:"就在那时，一群水母亮起了。"},
+    {img:"images/deep/p08.webp",c:8,r:10,caption:"传说中的火种，就在祭坛中央。"},
+    {img:"images/deep/p09.webp",c:8,r:11,caption:"取走火种的代价，是献出最珍贵的东西。"},
+    {img:"images/deep/p10.webp",c:9,r:12,caption:"从此，整片海都记得那颗珠子的光。"}
+  ];
+  var DESERT_PAGES = [
+    {img:"images/desert/p01.webp",c:7,r:7,caption:"月牙村的水井干了，驼队带着全村的水出发。"},
+    {img:"images/desert/p02.webp",c:7,r:7,caption:"沙丘一座连着一座，像永远走不到头。"},
+    {img:"images/desert/p03.webp",c:7,r:8,caption:"沙暴来的时候，连天空都被吃掉了。"},
+    {img:"images/desert/p04.webp",c:7,r:8,caption:"水，只剩下最后半袋了。"},
+    {img:"images/desert/p05.webp",c:7,r:9,caption:"废墟里的这口老井，救了他们的命。"},
+    {img:"images/desert/p06.webp",c:7,r:9,caption:"老骆驼说，迷路了就看天上的星星。"},
+    {img:"images/desert/p07.webp",c:8,r:10,caption:"那不是绿洲，是沙漠撒的谎。"},
+    {img:"images/desert/p08.webp",c:8,r:10,caption:"老骆驼把最后一口水，推到了它面前。"},
+    {img:"images/desert/p09.webp",c:8,r:11,caption:"快看！那里有树！"},
+    {img:"images/desert/p10.webp",c:8,r:11,caption:"月牙村，终于等到水了。"},
+    {img:"images/desert/p11.webp",c:8,r:12,caption:"那天夜里，沙漠下了一场雨。"},
+    {img:"images/desert/p12.webp",c:9,r:12,caption:"从此，小沙狐成了新的引路人。"}
+  ];
+  var TOYS_PAGES = [
+    {img:"images/toys/p01.webp",c:7,r:7,caption:"午夜的钟声一响，玩具们发现泰迪不见了。"},
+    {img:"images/toys/p02.webp",c:7,r:7,caption:"小锡兵说：大家分头找！"},
+    {img:"images/toys/p03.webp",c:7,r:8,caption:"铁皮火车搜遍了每一条轨道。"},
+    {img:"images/toys/p04.webp",c:7,r:8,caption:"洋娃娃摇摇头：整晚都没见过它。"},
+    {img:"images/toys/p05.webp",c:7,r:9,caption:"床底下，找到了几缕棕色的毛。"},
+    {img:"images/toys/p06.webp",c:7,r:9,caption:"花猫说，阁楼上好像有声音。"},
+    {img:"images/toys/p07.webp",c:8,r:10,caption:"阁楼的黑暗里，有一双熟悉的眼睛。"},
+    {img:"images/toys/p08.webp",c:8,r:10,caption:"原来，泰迪是自己藏起来的。"},
+    {img:"images/toys/p09.webp",c:8,r:11,caption:"它小声说：我不想离开奶奶。"},
+    {img:"images/toys/p10.webp",c:8,r:11,caption:"“傻孩子，你永远都是我的。”"},
+    {img:"images/toys/p11.webp",c:8,r:12,caption:"那晚，玩具店开了一场回家派对。"},
+    {img:"images/toys/p12.webp",c:9,r:12,caption:"第二天早上，一切如常，又不太一样了。"}
+  ];
+  var JUNGLE_PAGES = [
+    {img:"images/jungle/p01.webp",c:7,r:7,caption:"雨林一年一度的清晨音乐会，就要开场了。"},
+    {img:"images/jungle/p02.webp",c:7,r:7,caption:"可是，主唱百灵鸟不见了。"},
+    {img:"images/jungle/p03.webp",c:7,r:8,caption:"小青蛙背起鼓，顺着藤蔓小路去找。"},
+    {img:"images/jungle/p04.webp",c:7,r:8,caption:"老乌龟说，昨晚的歌声往上游去了。"},
+    {img:"images/jungle/p05.webp",c:7,r:9,caption:"蝴蝶在前面带路，它一点都不怕了。"},
+    {img:"images/jungle/p06.webp",c:7,r:9,caption:"花丛里，躺着一根熟悉的羽毛。"},
+    {img:"images/jungle/p07.webp",c:8,r:10,caption:"蜻蜓说，它飞进了回音溪谷。"},
+    {img:"images/jungle/p08.webp",c:8,r:10,caption:"溪谷深处，传来沙哑的歌声。"},
+    {img:"images/jungle/p09.webp",c:8,r:11,caption:"原来，它偷偷练歌，把嗓子练哑了。"},
+    {img:"images/jungle/p10.webp",c:8,r:11,caption:"小青蛙什么也没说，只是敲起了鼓。"},
+    {img:"images/jungle/p11.webp",c:8,r:12,caption:"那场音乐会，是大家一起唱完的。"},
+    {img:"images/jungle/p12.webp",c:9,r:12,caption:"它们约好，明年一起写一首新的歌。"}
+  ];
+  var MAIL_PAGES = [
+    {img:"images/mail/p01.webp",c:7,r:7,caption:"今天，只剩最后一个包裹还没有送达。"},
+    {img:"images/mail/p02.webp",c:7,r:7,caption:"可它的地址，被雨水冲得模糊不清。"},
+    {img:"images/mail/p03.webp",c:7,r:8,caption:"第一阵逆风，就把它卷进了风车峡谷。"},
+    {img:"images/mail/p04.webp",c:7,r:8,caption:"云鲸说：答案在暴雨的另一边。"},
+    {img:"images/mail/p05.webp",c:7,r:9,caption:"雷声撕碎了航线，它差点和包裹走散。"},
+    {img:"images/mail/p06.webp",c:7,r:9,caption:"幸好，一根彩虹丝线接住了它。"},
+    {img:"images/mail/p07.webp",c:8,r:10,caption:"旧邮戳指向的地方，竟是自己的邮局。"},
+    {img:"images/mail/p08.webp",c:8,r:10,caption:"原来，每一封送达的信都记得它。"},
+    {img:"images/mail/p09.webp",c:8,r:11,caption:"包裹上渐渐显出一行字：送给最可靠的小邮差。"},
+    {img:"images/mail/p10.webp",c:8,r:11,caption:"里面不是任务，是大家写给它的感谢信。"},
+    {img:"images/mail/p11.webp",c:8,r:12,caption:"每一封被准时送达的信，都变成了一盏灯。"},
+    {img:"images/mail/p12.webp",c:9,r:12,caption:"第二天，它带着第一封属于自己的信，再次出发。"}
+  ];
+  var BALLOON_PAGES = [
+    {img:"images/balloon/p01.webp",c:7,r:7,caption:"清晨的草原上，热气球邮差小满把最后一封没写名字的信装进帆布邮包。"},
+    {img:"images/balloon/p02.webp",c:7,r:7,caption:"信上只有一个泛黄的地址：对面山丘，日落前送到。她升起热气球出发。"},
+    {img:"images/balloon/p03.webp",c:7,r:8,caption:"半路气流变得古怪，彩色丘陵在雾里若隐若现，指南针的指针乱转。"},
+    {img:"images/balloon/p04.webp",c:7,r:8,caption:"一阵怪风把邮包吹散，那封信飘向深谷，小满扑过去却没抓住。"},
+    {img:"images/balloon/p05.webp",c:7,r:9,caption:"她抓住藤蔓滑下山谷，在花丛里找回了信，也发现谷底一座被遗忘的小驿站。"},
+    {img:"images/balloon/p06.webp",c:7,r:9,caption:"驿站里挂着一排停摆的旧热气球，墙上贴满无人认领的信。小满觉得有点眼熟。"},
+    {img:"images/balloon/p07.webp",c:8,r:10,caption:"翻到一本发黄的登记簿，她认出了字迹——那是小时候的自己，和走散的伙伴阿野的约定。"},
+    {img:"images/balloon/p08.webp",c:8,r:10,caption:"原来这封信是多年前的阿野写给她的，被风一直藏着。她顺着线索找到丘陵另一边那盏还亮着的小灯。"},
+    {img:"images/balloon/p09.webp",c:8,r:11,caption:"灯下坐着一位白发老人，抬头一笑——正是长大后的阿野，他每年都来这里等信。"},
+    {img:"images/balloon/p10.webp",c:8,r:11,caption:"两人把旧热气球重新充满气，把积压多年的信一封封系上彩带。"},
+    {img:"images/balloon/p11.webp",c:8,r:12,caption:"黄昏，无数小灯笼从热气球上缓缓升空，把整片草原照成温柔的星海。"},
+    {img:"images/balloon/p12.webp",c:9,r:12,caption:"小满和阿野在金色草原上并肩坐下，把那封迟到了多年的信，轻轻读给对方听。"}
+  ];
+  var LIBRARY_PAGES = [
+    {img:"images/library/p01.webp",c:7,r:7,caption:"一座长着四条木腿的巨型图书馆走进山谷小镇，孩子们举着书欢呼着跑出来迎接它。"},
+    {img:"images/library/p02.webp",c:7,r:7,caption:"管理员阿狸摇响铜铃，旋转书梯缓缓展开，全镇人排起队来借书。"},
+    {img:"images/library/p03.webp",c:7,r:8,caption:"图书馆过桥时脚下一滑，书页从窗户里飞了出来，阿狸紧紧抓住栏杆。"},
+    {img:"images/library/p04.webp",c:7,r:8,caption:"黄昏时分，书架开始掉页，一根横梁上出现了裂纹，阿狸提着灯摸了摸裂缝。"},
+    {img:"images/library/p05.webp",c:7,r:9,caption:"图书馆慢慢跪倒在花田里，四条腿收拢，村民们带着毯子和梯子围了上来。"},
+    {img:"images/library/p06.webp",c:7,r:9,caption:"阿狸爬进最深处的心室：齿轮、铜管、水晶管环绕，正中央的木质摇篮空着，只有一块铜牌。"},
+    {img:"images/library/p07.webp",c:8,r:10,caption:"她翻开借阅登记簿，一行发光的字迹浮现——原来图书馆的心脏是一本多年前被借走未还的《漫游志》。"},
+    {img:"images/library/p08.webp",c:8,r:10,caption:"阿狸出发寻找那本书，穿过集市、渡船和金色麦田，一路问遍了所有人。"},
+    {img:"images/library/p09.webp",c:8,r:11,caption:"在山坡花房里，她看到一本厚厚的《漫游志》被压在窗台上做花夹，旁边站着一位白发老人和他的小孙女。"},
+    {img:"images/library/p10.webp",c:8,r:11,caption:"老人翻开书，里面夹着他亡妻的亲笔批注和一封没寄出的道歉信，他一直舍不得还回去。"},
+    {img:"images/library/p11.webp",c:8,r:12,caption:"全镇人一起把书送回心室的摇篮里，金光从齿轮间迸发，图书馆的木腿重新舒展开来。"},
+    {img:"images/library/p12.webp",c:9,r:12,caption:"图书馆长出了书页做的叶子，变成了孩子们最爱爬的书之树；老人成了新管理员，阿狸笑着站在阳台上挥手。"}
+  ];
+  var CANDY_PAGES = [
+    {img:"images/candy/p01.webp",c:7,r:7,caption:"山谷小镇的糖果工坊里，小甜和奶奶烤出彩虹色的糖果，孩子们在窗外排着长队。"},
+    {img:"images/candy/p02.webp",c:7,r:7,caption:"小甜学做新口味的糖，糖浆在铜锅里咕嘟咕嘟冒泡，满屋子都是甜甜的香气。"},
+    {img:"images/candy/p03.webp",c:7,r:8,caption:"可第二天清晨，她揭开锅盖一尝——所有的糖果都变苦了！孩子们皱着眉直吐舌头。"},
+    {img:"images/candy/p04.webp",c:7,r:8,caption:"订单一张张被退掉，柜台空了，奶奶坐在门口叹气，工坊冷清了下来。"},
+    {img:"images/candy/p05.webp",c:7,r:9,caption:"夜里，小甜悄悄溜进工坊，往糖罐里加了什么，神情紧张——这一幕被路过的奶奶看见了。"},
+    {img:"images/candy/p06.webp",c:7,r:9,caption:"奶奶质问她，小甜支支吾吾说不清楚，两人大吵一架，小甜哭着跑了出去。"},
+    {img:"images/candy/p07.webp",c:8,r:10,caption:"城里来的商人要收购老配方，奶奶犹豫着拿起笔，商人在一旁打开了钱箱。"},
+    {img:"images/candy/p08.webp",c:8,r:10,caption:"小甜冲了回来，一把抢走合同，喊出真相：是她故意让糖变苦，因为她不想奶奶卖掉工坊、卖掉这个家。"},
+    {img:"images/candy/p09.webp",c:8,r:11,caption:"奶奶愣住了，从柜底翻出爷爷留下的旧账本，扉页上写着爷爷的字：糖要甜，家要暖。"},
+    {img:"images/candy/p10.webp",c:8,r:11,caption:"商人合上钱箱，当着大家的面撕掉合同，决定出钱帮工坊翻新，而不是买走它。"},
+    {img:"images/candy/p11.webp",c:8,r:12,caption:"糖果灯节那天，糖果做的灯笼挂满街道，小甜举着最大的糖灯笼走在队伍最前面。"},
+    {img:"images/candy/p12.webp",c:9,r:12,caption:"工坊重新开业，队伍排得比以前更长，奶奶和小甜在门口笑着分糖，爷爷的照片挂在墙上。"}
+  ];
+  var ROBOT_PAGES = [
+    {img:"images/robot/p01.webp",c:7,r:7,caption:"小镇旧机器人工坊里，时钟机器人和扫帚机器人叮叮当当忙个不停，角落里的老机器人却总卡壳冒烟。"},
+    {img:"images/robot/p02.webp",c:7,r:7,caption:"学徒小铁给老机器人上发条，可它刚走两步就咔哒一声停住，原地转起了圈。"},
+    {img:"images/robot/p03.webp",c:7,r:8,caption:"爷爷摇摇头，在工坊门口贴出告示：下个月把这台老机器人卖掉换新的。"},
+    {img:"images/robot/p04.webp",c:7,r:8,caption:"小铁舍不得，夜里提着灯溜进工坊，给老机器人擦锈、上油、拧紧松掉的螺丝。"},
+    {img:"images/robot/p05.webp",c:7,r:9,caption:"老机器人还是老样子，小铁却发现它胸口藏着一只小小的八音盒，里面刻着模糊的字。"},
+    {img:"images/robot/p06.webp",c:7,r:9,caption:"他在仓库翻箱倒柜，找到了爷爷年轻时的手风琴和一张泛黄的乐谱《发条圆舞曲》。"},
+    {img:"images/robot/p07.webp",c:8,r:10,caption:"第二天收废铁的人来拉老机器人，小铁哭着抱住它的腿不让走。"},
+    {img:"images/robot/p08.webp",c:8,r:10,caption:"就在这时老机器人胸口的八音盒突然奏响，正是那首《发条圆舞曲》——金灿灿的音符飘满了整条街。"},
+    {img:"images/robot/p09.webp",c:8,r:11,caption:"原来它不是坏了，它一直悄悄储存能量、把爷爷年轻时写的曲子刻进八音盒；旋律飘出工坊，全镇人都围了过来。"},
+    {img:"images/robot/p10.webp",c:8,r:11,caption:"爷爷摘下「售出」的牌子，当晚工坊变成了音乐角，所有铁皮机器人叮叮当当跟着伴奏。"},
+    {img:"images/robot/p11.webp",c:8,r:12,caption:"收废铁的人也被感动，把货车里的旧零件全捐给工坊，说要让更多机器人「活」过来。"},
+    {img:"images/robot/p12.webp",c:9,r:12,caption:"黄昏的工坊门口，老机器人轻轻奏着歌，小铁靠着它的肩，爷爷坐在摇椅里笑着合上了眼。"}
+  ];
+  var BRIDGE_PAGES = [
+    {img:"images/bridge/p01.webp",c:7,r:7,caption:"山谷小镇的百年石桥横跨小河，桥栏爬满青藤，孩子们在桥上来回奔跑，老人们在下棋。"},
+    {img:"images/bridge/p02.webp",c:7,r:7,caption:"石桥是全镇的中心——赶集、婚礼、放学，每个人每天都要从它身上走过。"},
+    {img:"images/bridge/p03.webp",c:7,r:8,caption:"一场暴风雨后，桥身裂开一道缝，工程师检查后摇头：桥太老了，必须拆掉重建。"},
+    {img:"images/bridge/p04.webp",c:7,r:8,caption:"告示贴出：下个月拆桥。全镇人都舍不得，老人们坐在桥头发呆，孩子们抱着桥栏不撒手。"},
+    {img:"images/bridge/p05.webp",c:7,r:9,caption:"夜里，小桥提着小灯来到桥边，想偷偷「修桥」，却发现裂缝比她想象的深得多。"},
+    {img:"images/bridge/p06.webp",c:7,r:9,caption:"拆桥队架起机器准备动工，小桥张开手臂挡在前面，求他们再等一等。"},
+    {img:"images/bridge/p07.webp",c:8,r:10,caption:"工人敲开一块桥石时，发现桥心里嵌着一块斑驳的石碑，上面密密麻麻刻满了名字。"},
+    {img:"images/bridge/p08.webp",c:8,r:10,caption:"石碑洗净后，镇长轻声读出来——那是几百年前建桥时全镇人的名字，旁边写着：愿过桥的人都能回家。"},
+    {img:"images/bridge/p09.webp",c:8,r:11,caption:"全镇人围着石碑，认出自己祖先的名字，老人们讲起建桥的传说——这桥装满了每一代人的心愿。"},
+    {img:"images/bridge/p10.webp",c:8,r:11,caption:"镇长和拆桥队长商量后决定：不拆了，改成加固，把这座桥原样留下来。"},
+    {img:"images/bridge/p11.webp",c:8,r:12,caption:"拆桥队变成了修桥队，村民们彩绘桥栏，孩子们把心愿写在木牌上挂满桥边。"},
+    {img:"images/bridge/p12.webp",c:9,r:12,caption:"黄昏，新修的桥挂满发光的心愿木牌，小桥和大家在桥上放下河灯，河面漂满星星点点的光。"}
+  ];
+  var OWL_PAGES = [
+    {img:"images/owl/p01.webp",c:7,r:7,caption:"山谷中央的老橡树上，树顶住着猫头鹰阿夜，树腰住着松鼠阿昼，它们一个白天一个黑夜，从没见过面。"},
+    {img:"images/owl/p02.webp",c:7,r:7,caption:"清晨，阿昼在树梢摘橡果晒太阳，总听见树顶传来轻轻的鼾声，它好奇上面住着谁。"},
+    {img:"images/owl/p03.webp",c:7,r:8,caption:"深夜，阿夜睁着圆眼睛巡视森林，总听见树下传来咔嚓咔嚓啃橡果的声音，它好奇下面是谁。"},
+    {img:"images/owl/p04.webp",c:7,r:8,caption:"阿昼决定白天不睡，等树顶的朋友下来；阿夜也决定白天不睡，等树下的朋友上来。"},
+    {img:"images/owl/p05.webp",c:7,r:9,caption:"阿昼等到黄昏，眼皮打架睡着了，错过了阿夜刚睁开眼的那一秒。"},
+    {img:"images/owl/p06.webp",c:7,r:9,caption:"阿夜等到清晨，困得直点头，错过了阿昼刚跳出门的那一步。"},
+    {img:"images/owl/p07.webp",c:8,r:10,caption:"它们开始留礼物：阿昼在树洞里放橡果和彩绘小画，阿夜在树杈上放羽毛和月光石。"},
+    {img:"images/owl/p08.webp",c:8,r:10,caption:"阿夜看见橡果和画，阿昼看见羽毛和月光石，都觉得对方一定是世界上最好的朋友。"},
+    {img:"images/owl/p09.webp",c:8,r:11,caption:"暴风雨那晚阿昼的树洞漏雨，阿夜顶着雨把树叶衔来堵住洞口，自己却被淋得羽毛湿透。"},
+    {img:"images/owl/p10.webp",c:8,r:11,caption:"阿昼在树洞里发现一张羽毛写的小纸条：黄昏，树梢见。原来阿夜早就搬到了它对面的树杈。"},
+    {img:"images/owl/p11.webp",c:8,r:12,caption:"黄昏太阳落到树梢的那一刻，阿昼捧着一篮橡果爬上树顶，阿夜睁着圆眼睛等在那里。"},
+    {img:"images/owl/p12.webp",c:9,r:12,caption:"从此黄昏成了森林的「树梢约会时间」，阿夜和阿昼每天黄昏分享橡果和月光，小动物们在树下笑着看。"}
+  ];
+  var BAMBOO_PAGES = [
+    {img:"images/bamboo/p01.webp",c:7,r:7,caption:"竹林里，熊猫阿滚滚仰头望着天空，看麻雀阿啾飞来飞去，满眼都是羡慕。"},
+    {img:"images/bamboo/p02.webp",c:7,r:7,caption:"阿啾落在它头顶问它怎么了，它说想飞，阿啾拍拍翅膀：「来，我教你飞！」"},
+    {img:"images/bamboo/p03.webp",c:7,r:8,caption:"第一次，阿滚滚站上竹梢往下跳，咚的一声摔进了竹叶堆里。"},
+    {img:"images/bamboo/p04.webp",c:7,r:8,caption:"第二次，它绑上竹叶翅膀跑起来，结果滚成了一个大球，一路滚到水潭边。"},
+    {img:"images/bamboo/p05.webp",c:7,r:9,caption:"第三次，它从陡坡滑翔，还是直直坠进竹叶堆，阿啾也累得扑腾不动了。"},
+    {img:"images/bamboo/p06.webp",c:7,r:9,caption:"阿滚滚泄了气，躲到竹屋后面，觉得自己太重，这辈子都飞不起来。"},
+    {img:"images/bamboo/p07.webp",c:8,r:10,caption:"阿啾找了它很久，在竹丛里找到它，轻声说：飞不飞都没关系，你是我最好的朋友。"},
+    {img:"images/bamboo/p08.webp",c:8,r:10,caption:"阿啾带它去荡竹秋千，荡到最高点时阿滚滚松开手——它「飘」了出去，划过水潭上空。"},
+    {img:"images/bamboo/p09.webp",c:8,r:11,caption:"原来它天生就适合「荡着飞」，竹子就是它的翅膀，它第一次尝到了飞的感觉。"},
+    {img:"images/bamboo/p10.webp",c:8,r:11,caption:"阿啾教它摆腿、松手、看落点，阿滚滚一次次荡出去，越荡越远、越荡越稳。"},
+    {img:"images/bamboo/p11.webp",c:8,r:12,caption:"竹林飞行节那天，阿滚滚从竹秋千上荡出最远的一道弧线，小动物们在下面欢呼，阿啾在旁边当裁判。"},
+    {img:"images/bamboo/p12.webp",c:9,r:12,caption:"黄昏，两只坐在最高的竹子上看夕阳，阿啾说：你一直都会飞，只是方式不一样。"}
+  ];
+  var MILL_PAGES = [
+    {img:"images/mill/p01.webp",c:7,r:7,caption:"山谷磨坊的木质大水车在河边哗哗转动，爷爷和孙女小禾正把金黄的麦袋搬进磨坊。"},
+    {img:"images/mill/p02.webp",c:7,r:7,caption:"水车带动石磨，雪白的面粉像雪花一样洒下来，全村人都来这里磨面。"},
+    {img:"images/mill/p03.webp",c:7,r:8,caption:"一天清晨，水车突然停了，磨坊安静下来，面粉也停了下来。"},
+    {img:"images/mill/p04.webp",c:7,r:8,caption:"爷爷爬上水车仔细检查：木头好好的，轮子也灵活，水车根本没有坏。"},
+    {img:"images/mill/p05.webp",c:7,r:9,caption:"小禾发现引水渠里的水变浅了，泥地上还有一串陌生的小脚印。"},
+    {img:"images/mill/p06.webp",c:7,r:9,caption:"夜里，小禾提着灯来到水渠边，看见两个小影子正抱着树枝往水里塞。"},
+    {img:"images/mill/p07.webp",c:8,r:10,caption:"原来不是水车坏了，是一窝水獭搬进了引水渠，用树枝和泥巴筑窝，把水道堵住了。"},
+    {img:"images/mill/p08.webp",c:8,r:10,caption:"水獭妈妈抱着小水獭，又冷又怕地看着小禾，小禾赶紧跑回去喊爷爷。"},
+    {img:"images/mill/p09.webp",c:8,r:11,caption:"爷爷笑了：它们只是想有个家。第二天，全村人都来到水渠边帮忙。"},
+    {img:"images/mill/p10.webp",c:8,r:11,caption:"大家在河畔给水獭建了一座温暖的小木屋，水獭一家搬进去，高兴地在河里翻起了跟头。"},
+    {img:"images/mill/p11.webp",c:8,r:12,caption:"水道重新疏通，水车又哗哗转起来，雪白的面粉再次洒满磨坊，水獭们趴在木屋上看。"},
+    {img:"images/mill/p12.webp",c:9,r:12,caption:"黄昏，水车转着，水獭一家在河里玩耍，全村人在磨坊门口吃新烙的饼，爷爷说：这是全村最甜的面粉。"}
+  ];
+  var ANT_PAGES = [
+    {img:"images/ant/p01.webp",c:7,r:7,caption:"河边的草地上，蚂蚁小队发现半个红瓤大西瓜，围着它又惊又喜。"},
+    {img:"images/ant/p02.webp",c:7,r:7,caption:"它们搬呀搬，西瓜太重，一只只涨红了脸也一动也不动。"},
+    {img:"images/ant/p03.webp",c:7,r:8,caption:"蚂蚁们喊来所有伙伴，大家一起推一起拉，西瓜还是纹丝不动。"},
+    {img:"images/ant/p04.webp",c:7,r:8,caption:"一只小蚂蚁爬上西瓜顶，看见河对岸有一头大象正在向这边招手。"},
+    {img:"images/ant/p05.webp",c:7,r:9,caption:"原来西瓜是大象送来的礼物，大象一直想和蚂蚁们做朋友。"},
+    {img:"images/ant/p06.webp",c:7,r:9,caption:"可是大象过不来河，蚂蚁们过不去河，两个好朋友只能隔水相望。"},
+    {img:"images/ant/p07.webp",c:8,r:10,caption:"蚂蚁们把树叶一片片铺成小桥，大象也把长长的鼻子伸过河来。"},
+    {img:"images/ant/p08.webp",c:8,r:10,caption:"桥搭好了，大象小心翼翼地走过桥，蚂蚁们在桥头挥手迎接它。"},
+    {img:"images/ant/p09.webp",c:8,r:11,caption:"大象和蚂蚁们一起切开西瓜，红瓤甜得像蜜，大家都吃成了花脸。"},
+    {img:"images/ant/p10.webp",c:8,r:11,caption:"蚂蚁们坐上大象的背，第一次看到那么远的地方，开心得直拍手。"},
+    {img:"images/ant/p11.webp",c:8,r:12,caption:"大象和蚂蚁成了最好的朋友，河边挂起彩旗，一起跳舞庆祝。"},
+    {img:"images/ant/p12.webp",c:9,r:12,caption:"黄昏，大象驮着蚂蚁们沿着河边散步，西瓜皮当小船在河里慢慢漂。"}
+  ];
+  var SNAIL_PAGES = [
+    {img:"images/snail/p01.webp",c:7,r:7,caption:"山谷学校开学了，小动物们背着书包往学校跑，只有小蜗牛还在山坡上慢慢爬。"},
+    {img:"images/snail/p02.webp",c:7,r:7,caption:"小蜗牛背上小书包出发，它想，慢慢爬也没关系，只要不迟到。"},
+    {img:"images/snail/p03.webp",c:7,r:8,caption:"路上遇到一队蚂蚁要过水坑，小蜗牛停下来，用自己的壳当小桥让它们爬过去。"},
+    {img:"images/snail/p04.webp",c:7,r:8,caption:"一只蝴蝶被蛛网缠住，小蜗牛用触角一点一点帮它解开。"},
+    {img:"images/snail/p05.webp",c:7,r:9,caption:"蜜蜂的花粉桶打翻了，小蜗牛帮它把花粉一粒一粒捡回桶里。"},
+    {img:"images/snail/p06.webp",c:7,r:9,caption:"天色越来越暗，小蜗牛终于看见学校的屋顶，可同学们已经放学了。"},
+    {img:"images/snail/p07.webp",c:8,r:10,caption:"教室里却亮着灯——同学们一个都没走，都在校门口等它。"},
+    {img:"images/snail/p08.webp",c:8,r:10,caption:"原来班长早就数了人数，发现少了小蜗牛，全班决定一起等它来。"},
+    {img:"images/snail/p09.webp",c:8,r:11,caption:"小蜗牛走进教室，同学们围过来，把今天学的功课一样样讲给它听。"},
+    {img:"images/snail/p10.webp",c:8,r:11,caption:"老师把一朵小红花戴到它的壳上：你是最慢、也最暖的蜗牛。"},
+    {img:"images/snail/p11.webp",c:8,r:12,caption:"黄昏，小蜗牛背着小红花爬出校门，同学们在校门口挥手送别它。"},
+    {img:"images/snail/p12.webp",c:9,r:12,caption:"月亮升起来，小蜗牛背着小红花慢慢爬回家，它今天明白了：慢也有慢的好。"}
+  ];
+  var CHAMELEON_PAGES = [
+    {img:"images/chameleon/p01.webp",c:7,r:7,caption:"森林里住着一只小变色龙，它总变出奇怪的「错颜色」，同伴们看了都笑它。"},
+    {img:"images/chameleon/p02.webp",c:7,r:7,caption:"它趴在绿叶上想变绿色，却变成了黄色；趴在石头上想变灰色，却变成了粉色。"},
+    {img:"images/chameleon/p03.webp",c:7,r:8,caption:"小鹿笑它不会变色，松鼠说它是「彩虹味的」，小变色龙难过地变出了淡蓝色。"},
+    {img:"images/chameleon/p04.webp",c:7,r:8,caption:"它躲到花丛后面想藏起来，可越躲身上越亮。"},
+    {img:"images/chameleon/p05.webp",c:7,r:9,caption:"小兔子摔哭了，小变色龙担心地跑过去，身上变成暖暖的金黄色——小兔子看着金色，忽然不哭了。"},
+    {img:"images/chameleon/p06.webp",c:7,r:9,caption:"原来它不是变错色，它是在变「心情的颜色」：开心金黄、害羞粉红、难过淡蓝、担心暖橙。"},
+    {img:"images/chameleon/p07.webp",c:8,r:10,caption:"小变色龙鼓起勇气，把自己变成一个圆圆的黄色笑脸，向朋友们「解释」自己。"},
+    {img:"images/chameleon/p08.webp",c:8,r:10,caption:"朋友们看懂了，一个个围上来，请它「翻译」自己的心情。"},
+    {img:"images/chameleon/p09.webp",c:8,r:11,caption:"森林办起心情彩虹节：小鹿开心变金黄，松鼠想家变淡蓝，小兔害羞变粉红。"},
+    {img:"images/chameleon/p10.webp",c:8,r:11,caption:"黄昏，森林挂满彩带灯笼，小变色龙站在最中间，把整片森林染成流动的颜色。"},
+    {img:"images/chameleon/p11.webp",c:8,r:12,caption:"它的光芒像一道活的彩虹，洒在树上、花上、朋友们的身上。"},
+    {img:"images/chameleon/p12.webp",c:9,r:12,caption:"从此没人再笑它，大家都学会看颜色、懂心情，小变色龙成了森林里最受欢迎的小家伙。"}
+  ];
+  var CAT_PAGES = [
+    {img:"images/cat/p01.webp",c:7,r:7,caption:"花园小屋里，小橘猫听奶奶说「种瓜得瓜、种豆得豆」，歪着脑袋想了好久。"},
+    {img:"images/cat/p02.webp",c:7,r:7,caption:"它捧起一条小鱼，心想：把鱼种下去，是不是就能长出好多好多鱼？"},
+    {img:"images/cat/p03.webp",c:7,r:8,caption:"小橘猫在花园角落挖了个坑，把小鱼轻轻放进去，又小心地盖好土。"},
+    {img:"images/cat/p04.webp",c:7,r:8,caption:"它天天浇水、晒太阳、除草，可土里一点动静都没有。"},
+    {img:"images/cat/p05.webp",c:7,r:9,caption:"小狗、小鸭、小鸡都笑它：鱼怎么能种得出来呢！"},
+    {img:"images/cat/p06.webp",c:7,r:9,caption:"小橘猫有点难过，可它还是每天来浇水，还给土说悄悄话。"},
+    {img:"images/cat/p07.webp",c:8,r:10,caption:"一天夜里，土里忽然透出一丝柔柔的光。"},
+    {img:"images/cat/p08.webp",c:8,r:10,caption:"第二天清晨，土里长出一株会发光的月亮花，圆圆的，像小月亮一样亮。"},
+    {img:"images/cat/p09.webp",c:8,r:11,caption:"小橘猫开心极了，它想：这一定是小鱼送给我的礼物。"},
+    {img:"images/cat/p10.webp",c:8,r:11,caption:"月亮花开得越来越多，夜里整个花园都亮堂堂的，像落满了一地小月亮。"},
+    {img:"images/cat/p11.webp",c:8,r:12,caption:"小橘猫采下花籽，沿着小路把花园种满，每一朵都在夜里发光。"},
+    {img:"images/cat/p12.webp",c:9,r:12,caption:"它把月亮花送给每家每户，夜里小镇亮起一朵朵小月亮，大家都说：这是小鱼种出来的奇迹。"}
+  ];
+  var STARFOX_PAGES = [
+    {img:"images/starfox/p01.webp",c:7,r:7,caption:"小星狐挥别星云家园的朋友们，乘着流星出发，去探索宇宙里最神奇的星球。"},
+    {img:"images/starfox/p02.webp",c:7,r:7,caption:"第一站水晶星：整颗星球都是彩色水晶，水晶森林里住着会发光的晶灵。"},
+    {img:"images/starfox/p03.webp",c:7,r:8,caption:"第二站彩虹沙丘星：粉紫金黄的沙丘像海浪，每一粒沙都是一颗小宝石。"},
+    {img:"images/starfox/p04.webp",c:7,r:8,caption:"第三站气泡星：山丘是透明的大气泡，泡泡树一碰就飘出成串的小泡泡。"},
+    {img:"images/starfox/p05.webp",c:7,r:9,caption:"第四站冰晶星：彩色冰晶塔直插天空，冰晶花开得像星星一样闪。"},
+    {img:"images/starfox/p06.webp",c:7,r:9,caption:"第五站蘑菇星：巨型蘑菇森林在夜里发光，蘑菇河里漂着一艘艘小蘑菇船。"},
+    {img:"images/starfox/p07.webp",c:8,r:10,caption:"第六站藤蔓星：发光藤蔓在空中织成桥，小星狐顺着藤桥荡过深深的山谷。"},
+    {img:"images/starfox/p08.webp",c:8,r:10,caption:"第七站磁力星：石头山一座座悬浮在半空，彩虹磁极让石头排成一列列。"},
+    {img:"images/starfox/p09.webp",c:8,r:11,caption:"第八站花海星：巨型花朵像小房子，花海湖里装的是甜甜的花露。"},
+    {img:"images/starfox/p10.webp",c:8,r:11,caption:"第九站彩虹瀑布星：彩虹瀑布从天空倾泻而下，落入一片发光的星光海洋。"},
+    {img:"images/starfox/p11.webp",c:8,r:12,caption:"第十站星尘沙漠星：星尘沙丘闪着微光，流星像雨一样划过整片天空。"},
+    {img:"images/starfox/p12.webp",c:9,r:12,caption:"小星狐带着一路的星光回到家园，朋友们都来迎接它——原来最神奇的星球，是回家的地方。"}
+  ];
+  var WHALE_PAGES = [
+    {img:"images/whale/p01.webp",c:7,r:7,caption:"海边渔村，小浪在码头帮爷爷收渔网，远远看见海面升起一道彩虹水柱。"},
+    {img:"images/whale/p02.webp",c:7,r:7,caption:"第二天她又去了码头，发现是一头小鲸鱼在喷彩虹，它看到她就害羞地潜下水面。"},
+    {img:"images/whale/p03.webp",c:7,r:8,caption:"小浪每天都来看它，给它带小贝壳，鲸鱼终于慢慢敢靠近她。"},
+    {img:"images/whale/p04.webp",c:7,r:8,caption:"可有一天，渔民们说要抓走这头「彩虹鲸」，说它肚子里藏着宝藏。"},
+    {img:"images/whale/p05.webp",c:7,r:9,caption:"小浪急坏了，张开手臂挡在码头前，说什么也不让船出海。"},
+    {img:"images/whale/p06.webp",c:7,r:9,caption:"夜里，小浪偷偷跑回码头，鲸鱼正焦急地绕圈——它的脖子上紧紧勒着一圈旧渔网。"},
+    {img:"images/whale/p07.webp",c:8,r:10,caption:"小浪仔细一看，那渔网是爷爷年轻时织的——原来爷爷救过它，鲸鱼是来报恩的。"},
+    {img:"images/whale/p08.webp",c:8,r:10,caption:"小浪喊来爷爷，两人一起下水，小心地帮鲸鱼解开缠了很多年的旧渔网。"},
+    {img:"images/whale/p09.webp",c:8,r:11,caption:"渔网解开的瞬间，鲸鱼喷出一道又大又亮的彩虹，整个渔村都看见了。"},
+    {img:"images/whale/p10.webp",c:8,r:11,caption:"渔民们明白了：不是宝藏，是报恩的鲸鱼，大家都跑到码头来看它。"},
+    {img:"images/whale/p11.webp",c:8,r:12,caption:"彩虹鲸驮着全村孩子游向大海深处，看海上日出，孩子们欢呼着拍手。"},
+    {img:"images/whale/p12.webp",c:9,r:12,caption:"从此海边有了鲸鱼节，每年夏天彩虹鲸都会回来，小浪站在码头上朝它挥手。"}
+  ];
+  var HOOD_PAGES = [
+    {img:"images/hood/p01.webp",c:7,r:7,caption:"清晨，小雅戴上红斗篷帽子，挎起满满一篮点心，要穿过森林去外婆家。"},
+    {img:"images/hood/p02.webp",c:7,r:7,caption:"森林里阳光透过树叶，小雅边走边摘野花，篮子里飘出甜甜的香味。"},
+    {img:"images/hood/p03.webp",c:7,r:8,caption:"她遇到小松鼠、小兔子、小鸟，分给它们几块点心，大家都开心极了。"},
+    {img:"images/hood/p04.webp",c:7,r:8,caption:"这时，一只「大灰狼」从树后跳出来，拦住了她，直盯着她的点心篮。"},
+    {img:"images/hood/p05.webp",c:7,r:9,caption:"小雅吓得抱紧篮子，一步步往后退，心想：外婆说的狼，真的来了。"},
+    {img:"images/hood/p06.webp",c:7,r:9,caption:"可「大灰狼」没有扑上来，它蹲下来，用爪子笨拙地比划着，好像在解释什么。"},
+    {img:"images/hood/p07.webp",c:8,r:10,caption:"原来那不是狼，是外婆家养的羊，戴着外婆织的狼形帽子，闻到点心香跑出来接她。"},
+    {img:"images/hood/p08.webp",c:8,r:10,caption:"羊摘下帽子，露出白白的卷毛，还顶了顶小雅的篮子，想帮她拿点心。"},
+    {img:"images/hood/p09.webp",c:8,r:11,caption:"小雅噗嗤一声笑了，和羊一起穿过森林，一路分点心给所有小动物。"},
+    {img:"images/hood/p10.webp",c:8,r:11,caption:"外婆家的烟囱正冒着烟，外婆站在门口招手，羊在前面蹦蹦跳跳地带路。"},
+    {img:"images/hood/p11.webp",c:8,r:12,caption:"外婆家开起点心会，羊戴着狼帽当「迎宾」，森林动物都来吃点心。"},
+    {img:"images/hood/p12.webp",c:9,r:12,caption:"黄昏，篮子里装满了大家回赠的花和果子，外婆说：明天，羊还会来接你。"}
+  ];
+  var RACCOON_PAGES = [
+    {img:"images/raccoon/p01.webp",c:7,r:7,caption:"河边住着一只爱洗东西的小浣熊，它洗果子、洗石头，什么都想洗一洗。"},
+    {img:"images/raccoon/p02.webp",c:7,r:7,caption:"一天傍晚，阿浣发现河里有个东西一闪一闪，捞起来一看——是一颗小小的星星。"},
+    {img:"images/raccoon/p03.webp",c:7,r:8,caption:"阿浣以为星星脏了，把它放进水里仔细地洗，可星星越洗越亮。"},
+    {img:"images/raccoon/p04.webp",c:7,r:8,caption:"它把星星捞起来放在岸边，星星发出柔柔的光，阿浣开心得直转圈。"},
+    {img:"images/raccoon/p05.webp",c:7,r:9,caption:"夜里，河里又亮起好多光点，阿浣一颗颗捞起来，全都是小星星。"},
+    {img:"images/raccoon/p06.webp",c:7,r:9,caption:"阿浣抬头一看，天上的月亮缺了一块，像个被咬了一口的圆饼。"},
+    {img:"images/raccoon/p07.webp",c:8,r:10,caption:"原来这些星星是月亮掉下来的碎片，月亮一直在等它们回家。"},
+    {img:"images/raccoon/p08.webp",c:8,r:10,caption:"阿浣明白了，它把洗好的星星一颗颗小心地放回天上。"},
+    {img:"images/raccoon/p09.webp",c:8,r:11,caption:"星星自己飘向夜空，一颗颗重新镶回月亮缺掉的地方。"},
+    {img:"images/raccoon/p10.webp",c:8,r:11,caption:"月亮一点点变圆，阿浣和河边的小动物们仰着头看呆了。"},
+    {img:"images/raccoon/p11.webp",c:8,r:12,caption:"最后一颗星星放回去，月亮圆了，整条河都亮起星光的倒影。"},
+    {img:"images/raccoon/p12.webp",c:9,r:12,caption:"从此阿浣知道：星星本来就会发光，不用洗也亮；月亮每晚都朝它眨眼睛。"}
+  ];
+  var SCARECROW_PAGES = [
+    {img:"images/scarecrow/p01.webp",c:7,r:7,caption:"麦田边的小镇，小狐狸阿察是个小侦探，它最爱在麦田边观察稻草人。"},
+    {img:"images/scarecrow/p02.webp",c:7,r:7,caption:"一天早晨，阿察发现稻草人的位置变了——昨天它还面朝东方，今天却面朝南方。"},
+    {img:"images/scarecrow/p03.webp",c:7,r:8,caption:"第二天，稻草人的草帽不见了，只剩光秃秃的脑袋。"},
+    {img:"images/scarecrow/p04.webp",c:7,r:8,caption:"夜里，阿察蹲在麦田边守了一夜，看见草帽在空中飘，还有小小的影子在动。"},
+    {img:"images/scarecrow/p05.webp",c:7,r:9,caption:"镇上的人都说稻草人闹鬼了，谁也不敢靠近麦田。"},
+    {img:"images/scarecrow/p06.webp",c:7,r:9,caption:"阿察不信，白天它爬上稻草人仔细检查，在帽檐下发现了几根小羽毛。"},
+    {img:"images/scarecrow/p07.webp",c:8,r:10,caption:"夜里，阿察终于看见：几只小麻雀衔着树枝，正飞进稻草人的帽子里。"},
+    {img:"images/scarecrow/p08.webp",c:8,r:10,caption:"原来不是闹鬼，是麻雀们在草帽里筑巢安家，搬树枝时把帽子顶得动来动去。"},
+    {img:"images/scarecrow/p09.webp",c:8,r:11,caption:"阿察爬上稻草人的手臂往里看——帽子里是暖暖的小窝，还躺着几颗蛋。"},
+    {img:"images/scarecrow/p10.webp",c:8,r:11,caption:"阿察没有惊动它们，悄悄退下来，还用麦秆帮它们挡住了风。"},
+    {img:"images/scarecrow/p11.webp",c:8,r:12,caption:"几天后，小鸟孵出来了，站在帽檐上叽叽喳喳，像戴了一顶会唱歌的帽子。"},
+    {img:"images/scarecrow/p12.webp",c:9,r:12,caption:"从此稻草人成了麦田的「小鸟公寓」，镇上的人都说：那不是鬼，是家。"}
+  ];
+  var PAINTBRUSH_PAGES = [
+    {img:"images/paintbrush/p01.webp",c:7,r:7,caption:"森林画室开门啦，小兔侦探阿绘摆好颜料、画笔和画布，准备迎接朋友们。"},
+    {img:"images/paintbrush/p02.webp",c:7,r:7,caption:"第二天清晨，一支画笔不见了，画架上的日出画却多了一道新鲜的颜色。"},
+    {img:"images/paintbrush/p03.webp",c:7,r:8,caption:"接连几天，画笔一支支消失，日出画却越画越美，阿绘决定查个明白。"},
+    {img:"images/paintbrush/p04.webp",c:7,r:8,caption:"傍晚，阿绘躲进画室守夜，发现彩色颜料脚印从画笔杯一直通向森林深处。"},
+    {img:"images/paintbrush/p05.webp",c:7,r:9,caption:"它循着颜料点来到老橡树下，树顶的猫头鹰小屋窗口正透出暖暖的光。"},
+    {img:"images/paintbrush/p06.webp",c:7,r:9,caption:"阿绘看见小松鼠抱着画笔上楼，可它神情焦急，一点也不像偷画笔的坏蛋。"},
+    {img:"images/paintbrush/p07.webp",c:8,r:10,caption:"原来小松鼠正用借来的画笔，为生病的老猫头鹰画一幅森林日出，想让它醒来先看到好风景。"},
+    {img:"images/paintbrush/p08.webp",c:8,r:10,caption:"阿绘终于明白真相，坐到小松鼠身边，一起陪着老猫头鹰把日出画完成。"},
+    {img:"images/paintbrush/p09.webp",c:8,r:11,caption:"阿绘和小松鼠并肩画上最后几笔，画布里的粉金色日出照亮了整个树屋。"},
+    {img:"images/paintbrush/p10.webp",c:8,r:11,caption:"老猫头鹰醒来，看见那幅画，眼睛里重新有了明亮的光。"},
+    {img:"images/paintbrush/p11.webp",c:8,r:12,caption:"画室从此成了森林共享画坊，小动物们都带着自己的颜色，一起画想画的风景。"},
+    {img:"images/paintbrush/p12.webp",c:9,r:12,caption:"金色清晨，阿绘放下放大镜，和朋友们一起画真正的森林日出——原来最好的线索，是关心。"}
+  ];
+  var MOONCLOCK_PAGES = [
+    {img:"images/moonclock/p01.webp",c:7,r:7,caption:"月光镇的星灯塔忽然熄灭，小狐狸侦探阿寻在塔下发现了闪烁的星尘。"},
+    {img:"images/moonclock/p02.webp",c:7,r:7,caption:"阿寻跟着星尘走进塔内，彩色齿轮间藏着一片蓝色水晶碎屑。"},
+    {img:"images/moonclock/p03.webp",c:7,r:8,caption:"星尘穿过悬空花园的小巷，在一扇半开的圆门前消失了。"},
+    {img:"images/moonclock/p04.webp",c:7,r:8,caption:"运河石桥上留着一枚小小的脚印，远处似乎有谁正匆匆离开。"},
+    {img:"images/moonclock/p05.webp",c:7,r:9,caption:"一扇巨大的齿轮门转开，阿寻追进布满管道和晶灯的秘密通道。"},
+    {img:"images/moonclock/p06.webp",c:7,r:9,caption:"地下观测室里，星形灯座空空如也，萤火虫般的光点指向更深处。"},
+    {img:"images/moonclock/p07.webp",c:8,r:10,caption:"阿寻钻过彩色管道隧道，尽头的圆舱门后透出温柔星光。"},
+    {img:"images/moonclock/p08.webp",c:8,r:10,caption:"屋顶温室里，失踪的星灯躺在藤蔓鸟巢中，小睡鼠修理师紧张地守在旁边。"},
+    {img:"images/moonclock/p09.webp",c:8,r:11,caption:"真相揭开：星灯不是被偷走，它被借来为一窝迷路的小萤火虫取暖。"},
+    {img:"images/moonclock/p10.webp",c:8,r:11,caption:"阿寻和小睡鼠一起修好星灯，让它重新发出明亮温暖的光。"},
+    {img:"images/moonclock/p11.webp",c:8,r:12,caption:"他们带着修好的星灯登上螺旋塔梯，萤火虫们在身后排成发光的队伍。"},
+    {img:"images/moonclock/p12.webp",c:9,r:12,caption:"星灯再度照亮月光镇，迷路的小萤火虫找到方向，阿寻也找到了谜题的答案。"}
+  ];
+
+  var AMBERWOOD_PAGES = [
+    {img:"images/amberwood/p01.webp",c:7,r:7,caption:"琥珀森林的清晨，小獾侦探阿影发现松鼠的影子不见了，只剩一串银色脚印。"},
+    {img:"images/amberwood/p02.webp",c:7,r:7,caption:"阿影提着青铜灯，沿着发光的银色脚印走进雾气弥漫的红叶小径。"},
+    {img:"images/amberwood/p03.webp",c:7,r:8,caption:"木桥下的溪水里漂着一片会动的影子碎片，好奇的鱼儿围着他打转。"},
+    {img:"images/amberwood/p04.webp",c:7,r:8,caption:"树屋村里传来惊呼：兔子和小刺猬的影子也在阳光下消失了。"},
+    {img:"images/amberwood/p05.webp",c:7,r:9,caption:"青苔巨石上，一小团会呼吸的紫黑色雾气害羞地溜走了。"},
+    {img:"images/amberwood/p06.webp",c:7,r:9,caption:"蘑菇圈的低枝上，被撕碎的影子像布片一样晾在半空。"},
+    {img:"images/amberwood/p07.webp",c:8,r:10,caption:"阿影钻进树根隧道，洞壁上的影子像小剧场一样晃动起舞。"},
+    {img:"images/amberwood/p08.webp",c:8,r:10,caption:"琥珀晶洞深处，一只圆滚滚的小影子兽抱着一堆借来的影子。"},
+    {img:"images/amberwood/p09.webp",c:8,r:11,caption:"真相揭开：影子兽从没有自己的影子，借影子只是想不那么孤单。"},
+    {img:"images/amberwood/p10.webp",c:8,r:11,caption:"阿影举起提灯，小影子兽第一次在晶石地上看见属于自己的影子。"},
+    {img:"images/amberwood/p11.webp",c:8,r:12,caption:"森林里办起影子戏夜会，大家的影子都回来了，笑声传遍琥珀林。"},
+    {img:"images/amberwood/p12.webp",c:9,r:12,caption:"月光下的林道上，阿影和小影子兽并肩回家，两个影子终于形影不离。"}
+  ];
+  var FALLBACK_THEMES = [
+    {id:"amberwood", title:"琥珀林失影谜案", cover:"images/amberwood/p01.webp", pages:AMBERWOOD_PAGES},
+    {id:"moonclock", title:"月光星灯塔谜案", cover:"images/moonclock/p01.webp", pages:MOONCLOCK_PAGES},
+    {id:"paintbrush", title:"失踪的画笔", cover:"images/paintbrush/p01.webp", pages:PAINTBRUSH_PAGES},
+    {id:"scarecrow", title:"稻草人的神秘夜行", cover:"images/scarecrow/p01.webp", pages:SCARECROW_PAGES},
+    {id:"raccoon", title:"小浣熊洗星星", cover:"images/raccoon/p01.webp", pages:RACCOON_PAGES},
+    {id:"hood", title:"小红帽与点心篮", cover:"images/hood/p01.webp", pages:HOOD_PAGES},
+    {id:"whale", title:"小女孩与彩虹鲸", cover:"images/whale/p01.webp", pages:WHALE_PAGES},
+    {id:"starfox", title:"小星狐的星球旅行", cover:"images/starfox/p01.webp", pages:STARFOX_PAGES},
+    {id:"cat", title:"小猫种鱼", cover:"images/cat/p01.webp", pages:CAT_PAGES},
+    {id:"chameleon", title:"小变色龙的心情色", cover:"images/chameleon/p01.webp", pages:CHAMELEON_PAGES},
+    {id:"snail", title:"小蜗牛上学", cover:"images/snail/p01.webp", pages:SNAIL_PAGES},
+    {id:"ant", title:"蚂蚁与西瓜", cover:"images/ant/p01.webp", pages:ANT_PAGES},
+    {id:"mill", title:"水车磨坊的水獭朋友", cover:"images/mill/p01.webp", pages:MILL_PAGES},
+    {id:"bamboo", title:"熊猫与麻雀的飞行梦", cover:"images/bamboo/p01.webp", pages:BAMBOO_PAGES},
+    {id:"owl", title:"猫头鹰与松鼠的黄昏约定", cover:"images/owl/p01.webp", pages:OWL_PAGES},
+    {id:"bridge", title:"心愿桥", cover:"images/bridge/p01.webp", pages:BRIDGE_PAGES},
+    {id:"robot", title:"铁皮机器人的发条曲", cover:"images/robot/p01.webp", pages:ROBOT_PAGES},
+    {id:"candy", title:"糖果工坊的苦味谜团", cover:"images/candy/p01.webp", pages:CANDY_PAGES},
+    {id:"library", title:"会走路的图书馆", cover:"images/library/p01.webp", pages:LIBRARY_PAGES},
+    {id:"balloon", title:"草原热气球邮差", cover:"images/balloon/p01.webp", pages:BALLOON_PAGES},
+    {id:"mail", title:"云端邮局的最后包裹", cover:"images/mail/p01.webp", pages:MAIL_PAGES},
+    {id:"jungle", title:"雨林清晨音乐会", cover:"images/jungle/p11.webp", pages:JUNGLE_PAGES},
+    {id:"toys", title:"玩具店午夜失踪案", cover:"images/toys/p11.webp", pages:TOYS_PAGES},
+    {id:"desert", title:"沙海驼铃", cover:"images/desert/p02.webp", pages:DESERT_PAGES},
+    {id:"deep", title:"深海灯火", cover:"images/deep/p07.webp", pages:DEEP_PAGES},
+    {id:"bakery", title:"森林面包房的四季", cover:"images/bakery/p01.webp", pages:BAKERY_PAGES},
+    {id:"sky", title:"天空岛寻宝记", cover:"images/sky/p03.webp", pages:SKY_PAGES},
+    {id:"classic", title:"四季物语 · 经典图库", cover:"images/village1.webp", pages:CLASSIC_PAGES}
+  ];
+  var THEMES = FALLBACK_THEMES;
+  // 部署到 Vercel 后读取真实 manifest.json；读取失败（如 file://）则保留兜底结构
+  function loadManifest(){
+    return fetch("manifest.json").then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(m){
+        if(m && m.themes && m.themes.length){ THEMES=m.themes; }
+        else if(m && m.levels && m.levels.length){   // 兼容旧平铺格式
+          THEMES=[{id:"classic",title:"四季物语",cover:m.levels[0].img,pages:m.levels}];
+        }
+      })
+      .catch(function(){ /* 保持兜底结构 */ });
+  }
+  function themeById(tid){
+    for(var i=0;i<THEMES.length;i++) if(THEMES[i].id===tid) return THEMES[i];
+    return THEMES[0];
+  }
+
+  // 合并后的缝隙宽度（px）。组内为 0，组间为 S。
+  var SEAM = 2;
+  var SEAM_COLOR = "#e6e0d6"; // 与 --seam 一致，用于缝遮罩
+
+  // ---------- 自适应碎片数 ----------
+  // 决定“好不好点”的是每块碎片在屏幕上的实际大小，而非固定 c×r。
+  // 用「每块最小舒适尺寸」反推当前设备能容纳的最大网格，再用 manifest 网格当难度上限封顶：
+  // 同一关 iPhone 自动 ≤8×10，iPad/桌面能跑满甚至更大，横竖屏切换也会在下次进关时重算。
+  var MIN_PIECE_W = 45;            // 每块碎片最小宽度(px)。45 -> iPhone 竖屏棋盘约 8 列
+  var MIN_PIECE_H = 50;            // 每块碎片最小高度(px)。50 -> iPhone 竖屏约 10 行（配合宽度封顶 ≈8×10）
+  var MIN_GRID  = 3;               // 最少 3×3
+  var DEFAULT_IMG_ASPECT = 805/1200; // 图片默认宽高比（与生成图一致的 2:3 竖图）
+
+  // ---------- 音效（Web Audio API 实时合成，无需任何外部音频文件） ----------
+  // 直接利用浏览器发声，单文件、可离线、零资源；首次在用户手势内解锁（iOS 要求）。
+  var Sound = (function(){
+    var ctx=null, muted=false;
+    function ensure(){
+      if(!ctx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return null;
+        try{ ctx=new AC(); }catch(e){ return null; }
+      }
+      if(ctx.state==="suspended") ctx.resume();
+      return ctx;
+    }
+    // 单个音：振荡器 + 增益包络（快速起音、指数衰减，避免爆音）
+    function blip(opt){
+      if(muted) return;
+      var ac=ensure(); if(!ac) return;
+      var t=ac.currentTime;
+      var d=opt.d||0.1, v=opt.v==null?0.14:opt.v;
+      var o=ac.createOscillator(), g=ac.createGain();
+      o.type=opt.type||"sine";
+      o.frequency.setValueAtTime(opt.f0, t);
+      if(opt.f1) o.frequency.exponentialRampToValueAtTime(opt.f1, t+d);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t+0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+d);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t); o.stop(t+d+0.03);
+    }
+    return {
+      unlock:function(){ ensure(); },
+      setMuted:function(m){ muted=!!m; },
+      isMuted:function(){ return muted; },
+      // 开始拖动：柔和上滑“呜”
+      pickup:function(){ blip({type:"sine", f0:480, f1:680, d:0.10, v:0.09}); },
+      // 松手：“哒”（短促下行）
+      drop:function(){ blip({type:"triangle", f0:320, f1:150, d:0.07, v:0.16}); },
+      // 合并成功：可爱的“啵–铃–铃”上行小 sparkle；combo 越高音调越高（封顶 1.6 倍）
+      merge:function(combo){
+        var k=Math.min(1.6, 1+0.07*((combo||1)-1));
+        blip({type:"triangle", f0:523.25*k, f1:784.0*k, d:0.09, v:0.15});       // C5→G5 俏皮上滑“啵”
+        setTimeout(function(){ blip({type:"sine", f0:1318.5*k, d:0.20, v:0.14}); }, 70);  // E6 清甜“铃”
+        setTimeout(function(){ blip({type:"sine", f0:1760.0*k, d:0.14, v:0.07}); }, 150); // A6 尾音闪光
+      },
+      // 过关：上行小琶音（附加，不喜欢可删）
+      win:function(){
+        var notes=[523.25,659.25,783.99,1046.5];
+        notes.forEach(function(f,i){ setTimeout(function(){ blip({type:"sine", f0:f, d:0.18, v:0.14}); }, i*90); });
+      }
+    };
+  })();
+
+  // ---------- 动效（Juice）：粒子 / 连击 / 撒花 / 震动 ----------
+  var fxOn=(function(){ try{ return localStorage.getItem("puzzle_fx_on")!=="0"; }catch(e){ return true; } })();
+  function saveFx(){ try{ localStorage.setItem("puzzle_fx_on", fxOn?"1":"0"); }catch(e){} }
+  var fxLayer=null;                       // 在元素初始化时指向 #fxLayer
+  var combo=0;                            // 连击：连续“产生新合并”的移动次数
+  function buzz(p){ if(fxOn && navigator.vibrate){ try{ navigator.vibrate(p); }catch(e){} } }
+  // 合并粒子：在棋盘坐标 (x,y) 喷 n 个小圆点，500ms 后自动移除
+  function burst(x,y,n){
+    if(!fxOn||!fxLayer) return;
+    var colors=["#f0b24a","#e76a3a","#3fae8a","#ffffff"];
+    for(var i=0;i<n;i++){
+      var s=document.createElement("span");
+      s.className="particle";
+      var ang=Math.random()*Math.PI*2, dist=24+Math.random()*42;
+      s.style.left=x+"px"; s.style.top=y+"px";
+      s.style.background=colors[i%colors.length];
+      s.style.setProperty("--dx",(Math.cos(ang)*dist)+"px");
+      s.style.setProperty("--dy",(Math.sin(ang)*dist-14)+"px");
+      fxLayer.appendChild(s);
+      (function(el){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },600); })(s);
+    }
+  }
+  // 连击徽章：合并处弹 “×N”
+  function comboBadge(x,y,c){
+    if(!fxOn||!fxLayer) return;
+    var b=document.createElement("div");
+    b.className="combo"; b.textContent="×"+c;
+    b.style.left=x+"px"; b.style.top=y+"px";
+    fxLayer.appendChild(b);
+    setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); },700);
+  }
+  // 过关撒花：全屏 canvas 彩带 ~1.8s
+  function confetti(){
+    if(!fxOn) return;
+    var cv=document.createElement("canvas");
+    cv.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:150";
+    document.body.appendChild(cv);
+    var ctx=cv.getContext("2d");
+    cv.width=window.innerWidth; cv.height=window.innerHeight;
+    var colors=["#e76a3a","#f0b24a","#3fae8a","#d85a30","#8ecae6","#ffffff"];
+    var ps=[];
+    for(var i=0;i<90;i++){
+      ps.push({x:Math.random()*cv.width, y:-20-Math.random()*cv.height*0.35,
+               w:5+Math.random()*6, h:8+Math.random()*8, c:colors[i%colors.length],
+               vy:2+Math.random()*3, vx:-1.5+Math.random()*3, r:Math.random()*Math.PI, vr:-0.1+Math.random()*0.2});
+    }
+    var t0=Date.now();
+    (function tick(){
+      var el=Date.now()-t0;
+      ctx.clearRect(0,0,cv.width,cv.height);
+      for(var i=0;i<ps.length;i++){
+        var p=ps[i];
+        p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r);
+        ctx.globalAlpha=Math.max(0,1-el/1800); ctx.fillStyle=p.c;
+        ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+        ctx.restore();
+      }
+      if(el<1800) requestAnimationFrame(tick);
+      else if(cv.parentNode) cv.parentNode.removeChild(cv);
+    })();
+  }
+
+  // ---------- 进度存储（v2：按主题分组；自动从 v1 迁移到 classic 主题） ----------
+  var SKEY = "puzzle_progress_v2";
+  function defaultProg(){ return {themes:{}}; }
+  function loadProgress(){
+    var p=null;
+    try{ p=JSON.parse(localStorage.getItem(SKEY)); }catch(e){}
+    if(p && p.themes) return p;
+    // 迁移 v1：{unlocked, stars} -> {themes:{classic:{unlocked, stars}}}
+    p=defaultProg();
+    try{
+      var old=JSON.parse(localStorage.getItem("puzzle_progress_v1"));
+      if(old && old.unlocked){ p.themes["classic"]={unlocked:old.unlocked, stars:old.stars||{}}; }
+    }catch(e){}
+    return p;
+  }
+  function saveProgress(p){ try{ localStorage.setItem(SKEY, JSON.stringify(p)); }catch(e){} }
+  var progress = loadProgress();
+  function themeProg(tid){
+    if(!progress.themes[tid]) progress.themes[tid]={unlocked:1, stars:{}};
+    return progress.themes[tid];
+  }
+
+  // ---------- 元素 ----------
+  var $=function(id){return document.getElementById(id);};
+  var boardEl = $("board");
+  fxLayer = $("fxLayer");               // Juice 粒子/徽章承载层
+  var screens={home:$("home"),chapter:$("chapter"),game:$("game")};
+  function show(name){ for(var k in screens){ screens[k].classList.toggle("active",k===name);} }
+
+  // ---------- 游戏状态 ----------
+  var cur={tid:"bakery",lv:1,c:3,r:3,n:9,slots:[],moves:0,timer:null,img:"",
+           elapsedMs:0,runningSince:0,timerRunning:false,completed:false,
+           groups:[],groupId:[],cellW:0,cellH:0};
+  function curTheme(){ return themeById(cur.tid); }
+  function curPages(){ return curTheme().pages; }
+
+  function rcOf(pos){ return {row:Math.floor(pos/cur.c), col:pos%cur.c}; }
+  function posOf(row,col){ return row*cur.c+col; }
+
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+    return a;
+  }
+  function isSolved(s){ for(var i=0;i<s.length;i++){ if(s[i]!==i) return false;} return true; }
+
+  function startPage(tid, lv){
+    var theme=themeById(tid), total=theme.pages.length;
+    if(lv<1) lv=1; if(lv>total) lv=total;
+    cur.tid=tid; cur.lv=lv;
+    var L=theme.pages[lv-1];
+    cur.img=L.img;
+    show("game");                          // 先显示，boardwrap 才有实际尺寸用于自适应网格
+    var g=adaptiveGrid(L.c, L.r);          // 按屏幕大小自适应碎片数（上限 = manifest 难度）
+    cur.c=g.c; cur.r=g.r; cur.n=g.c*g.r;
+    var order=[]; for(var i=0;i<cur.n;i++) order.push(i);
+    do{ shuffle(order); }while(isSolved(order));
+    cur.slots=order; cur.moves=0; combo=0; cur.completed=false;   // 新关卡：连击清零
+    $("hudLevel").textContent=lv;
+    $("hudMoves").textContent=0;
+    $("peekImg").src=cur.img;
+    loadImage(cur.img);        // 按需加载当前关图片
+    prefetchAhead(tid, lv);    // 空闲时后台预取下一页
+    startTimer();
+    buildBoard();
+  }
+
+  // ---------- 计时：仅计算页面可见且正在游戏的时段 ----------
+  // 不用“当前时间 - 开局时间”，避免 Safari/Chrome 退到后台期间也被计入。
+  function startTimer(){
+    if(cur.timer) clearInterval(cur.timer);
+    cur.elapsedMs=0;
+    cur.runningSince=Date.now();
+    cur.timerRunning=true;
+    cur.timer=setInterval(updTime,1000);
+    updTime();
+  }
+  function elapsedNow(){
+    return cur.elapsedMs + (cur.timerRunning ? Date.now()-cur.runningSince : 0);
+  }
+  function pauseTimer(){
+    if(!cur.timerRunning) return;
+    cur.elapsedMs += Date.now()-cur.runningSince;
+    cur.timerRunning=false;
+    if(cur.timer){ clearInterval(cur.timer); cur.timer=null; }
+    updTime();
+  }
+  function resumeTimer(){
+    if(cur.timerRunning || cur.completed || !screens.game.classList.contains("active")) return;
+    cur.runningSince=Date.now();
+    cur.timerRunning=true;
+    if(cur.timer) clearInterval(cur.timer);
+    cur.timer=setInterval(updTime,1000);
+    updTime();
+  }
+  function stopTimer(){ pauseTimer(); }
+  function updTime(){
+    var s=Math.floor(elapsedNow()/1000);
+    var m=Math.floor(s/60); s=s%60;
+    $("hudTime").textContent=m+":"+(s<10?"0":"")+s;
+  }
+
+  function buildBoard(){
+    boardEl.style.gridTemplateColumns="repeat("+cur.c+",1fr)";
+    boardEl.style.gridTemplateRows="repeat("+cur.r+",1fr)";
+    render();
+  }
+
+  // 让棋盘按“图片真实比例”缩放并完整放入可用区域（碎片按比例裁切，非正方形）
+  function fitBoard(){
+    var wrap=boardEl.parentElement; // .boardwrap
+    var wrapW=wrap.clientWidth, wrapH=wrap.clientHeight;
+    if(wrapW===0||wrapH===0) return false;
+    var d=IMG_DIMS[cur.img];
+    var imgA = d ? (d.w/d.h) : (cur.c/cur.r);
+    var bw=wrapW, bh=bw/imgA;
+    if(bh>wrapH){ bh=wrapH; bw=bh*imgA; }
+    boardEl.style.width=bw+"px";
+    boardEl.style.height=bh+"px";
+    return true;
+  }
+
+  // 按当前棋盘可用像素 + 图片比例，算出这台设备实际应玩的网格。
+  // 入参 (mc,mr) 是 manifest 设定的“难度上限”；返回值在比例不变的前提下被设备屏幕封顶。
+  function adaptiveGrid(mc, mr){
+    var wrap=boardEl.parentElement; // .boardwrap
+    var wrapW=wrap.clientWidth, wrapH=wrap.clientHeight;
+    if(wrapW===0||wrapH===0) return {c:mc, r:mr};        // 量不到就先用上限
+    var d=IMG_DIMS[cur.img];
+    var imgA = d ? (d.w/d.h) : DEFAULT_IMG_ASPECT;       // 图片未载时用默认竖图比例
+    // 棋盘实际像素（与 fitBoard 同逻辑：按比例完整放进可用区域）
+    var bw=wrapW, bh=bw/imgA;
+    if(bh>wrapH){ bh=wrapH; bw=bh*imgA; }
+    var maxC=Math.max(MIN_GRID, Math.floor(bw/MIN_PIECE_W));
+    var maxR=Math.max(MIN_GRID, Math.floor(bh/MIN_PIECE_H));
+    // 宽、高独立封顶（不等比）：列不超过 maxC、行不超过 maxR。
+    // 这样 iPhone 后期稳定封顶 ≈8×10，iPad/桌面则能跑满 manifest 设定的更大网格。
+    var c=Math.min(mc, maxC);
+    var r=Math.min(mr, maxR);
+    return {c:c, r:r};
+  }
+
+  // ---------- 分组（合并）计算 ----------
+  // 关键：合并基于「相对正确性」——只要两块在棋盘上彼此相邻、且在原图中本就
+  // 是正确相邻的关系，就并入同一组（无论它们当前是否处于绝对正确位置）。
+  // 组内无缝、组间留缝；这样你把两块拼对（哪怕整块还不在最终位置）就会自动焊成无缝整体。
+  function joined(a,b){
+    // a、b 为棋盘上正交相邻的格子；判断是否“在图里也正确相邻”。
+    // 关键：方向由【棋盘网格坐标】决定，且水平合并必须校验【碎片内容】的行列边界。
+    // 否则当“图片最右列碎片”与“下一行最左列碎片”在棋盘上水平相邻时，
+    // 会因 slots 恰为 ±1 被误判为已拼对（它们在图里其实是一上一下）。
+    var ra=rcOf(a), rb=rcOf(b);
+    var sa=cur.slots[a], sb=cur.slots[b];
+    var dr=rb.row-ra.row, dc=rb.col-ra.col;
+    if(dr===0 && dc===1)  return (sa % cur.c !== cur.c-1) && (sb === sa+1); // 右邻：a 不能在图片最右列
+    if(dr===0 && dc===-1) return (sa % cur.c !== 0)         && (sb === sa-1); // 左邻：a 不能在图片最左列
+    if(dr===1 && dc===0)  return sb === sa + cur.c;                          // 下邻
+    if(dr===-1 && dc===0) return sb === sa - cur.c;                          // 上邻
+    return false;
+  }
+  function computeGroups(){
+    var groupId=new Array(cur.n).fill(-1);
+    var groups=[];
+    for(var p=0;p<cur.n;p++){
+      if(groupId[p]===-1){
+        var id=groups.length, comp=[], stack=[p];
+        groupId[p]=id;
+        while(stack.length){
+          var q=stack.pop(); comp.push(q);
+          var rc=rcOf(q);
+          var nb=[[rc.row-1,rc.col],[rc.row+1,rc.col],[rc.row,rc.col-1],[rc.row,rc.col+1]];
+          for(var k=0;k<4;k++){
+            var nr=nb[k][0], nc=nb[k][1];
+            if(nr<0||nr>=cur.r||nc<0||nc>=cur.c) continue;
+            var np=posOf(nr,nc);
+            if(groupId[np]===-1 && joined(q,np)){ groupId[np]=id; stack.push(np); }
+          }
+        }
+        groups.push(comp);
+      }
+    }
+    cur.groups=groups;
+    cur.groupId=groupId;
+  }
+
+  function render(){
+    if(!fitBoard()) return;            // 同时按图片比例设置棋盘像素尺寸
+    var boardW=boardEl.clientWidth, boardH=boardEl.clientHeight;
+    if(boardW===0||boardH===0) return;
+    cur.cellW=boardW/cur.c;
+    cur.cellH=boardH/cur.r;
+    computeGroups();
+
+    boardEl.innerHTML="";
+    for(var pos=0; pos<cur.n; pos++){
+      var pieceId=cur.slots[pos];       // 该位置实际放置的碎片（其正确编号）
+      var rc=rcOf(pieceId);             // 按碎片真实身份取对应图块切片
+      var grc=rcOf(pos);                // 网格坐标，用于判断相邻缝隙
+      var gid=cur.groupId[pos];
+      // 四条边的缝隙：越界或与不同组相邻 -> 有缝（基于网格拓扑）
+      var sTop = seamWith(grc.row-1,grc.col,gid);
+      var sBot = seamWith(grc.row+1,grc.col,gid);
+      var sLft = seamWith(grc.row,grc.col-1,gid);
+      var sRgt = seamWith(grc.row,grc.col+1,gid);
+
+      var piece=document.createElement("div");
+      piece.className="piece";
+      piece.dataset.pos=pos;
+
+      // 图像层：永远按完整切片渲染（绝不裁剪），保证合并后严丝合缝、对齐
+      var face=document.createElement("div");
+      face.className="face";
+      face.style.backgroundImage="url('"+cur.img+"')";
+      face.style.backgroundSize=boardW+"px "+boardH+"px";
+      face.style.backgroundPosition=(-rc.col*cur.cellW)+"px "+(-rc.row*cur.cellH)+"px";
+      piece.appendChild(face);
+
+      // 缝层：覆盖在图像之上的遮罩条；只在“有缝”的一侧画出 board 色条，合并时该侧不画 -> 无缝
+      var seam=document.createElement("div");
+      seam.className="seam";
+      var sh=[];
+      if(sTop) sh.push("inset 0 "+SEAM+"px 0 0 "+SEAM_COLOR);
+      if(sBot) sh.push("inset 0 -"+SEAM+"px 0 0 "+SEAM_COLOR);
+      if(sLft) sh.push("inset "+SEAM+"px 0 0 0 "+SEAM_COLOR);
+      if(sRgt) sh.push("inset -"+SEAM+"px 0 0 0 "+SEAM_COLOR);
+      if(sh.length) seam.style.boxShadow=sh.join(",");
+      piece.appendChild(seam);
+
+      attachDrag(piece);
+      boardEl.appendChild(piece);
+    }
+  }
+  function seamWith(nr,nc,gid){
+    if(nr<0||nr>=cur.r||nc<0||nc>=cur.c) return true; // 棋盘边缘
+    return cur.groupId[posOf(nr,nc)]!==gid;          // 不同组 -> 有缝
+  }
+
+  // ---------- 拖拽移动（整组一起） ----------
+  var drag=null;
+  function attachDrag(piece){
+    piece.addEventListener("pointerdown",function(e){
+      e.preventDefault();
+      Sound.unlock();                // 首次手势内解锁音频（iOS 必须）
+      var pos=parseInt(piece.dataset.pos,10);
+      var grp=cur.groups[cur.groupId[pos]];
+      grp.forEach(function(p){ boardEl.children[p].classList.add("lifting"); });
+      drag={grp:grp, startX:e.clientX, startY:e.clientY, moved:false};
+      window.addEventListener("pointermove",onMove);
+      window.addEventListener("pointerup",onUp);
+      Sound.pickup();               // 抓起：柔和“呜”
+    });
+  }
+  function onMove(e){
+    if(!drag) return;
+    e.preventDefault();
+    var dx=e.clientX-drag.startX, dy=e.clientY-drag.startY;
+    if(Math.abs(dx)>3||Math.abs(dy)>3) drag.moved=true;
+    drag.grp.forEach(function(p){
+      var el=boardEl.children[p];
+      el.style.transform="translate("+dx+"px,"+dy+"px) scale(1.03)";
+    });
+  }
+  function onUp(e){
+    if(!drag) return;
+    window.removeEventListener("pointermove",onMove);
+    window.removeEventListener("pointerup",onUp);
+    var dx=e.clientX-drag.startX, dy=e.clientY-drag.startY;
+    drag.grp.forEach(function(p){
+      var el=boardEl.children[p];
+      el.style.transform=""; el.classList.remove("lifting");
+    });
+    if(drag.moved){
+      var dCol=Math.round(dx/cur.cellW), dRow=Math.round(dy/cur.cellH);
+      var merged=tryMove(drag.grp, dCol, dRow);
+      if(merged!==undefined){
+        // 落位回弹：任何成功移动的组都轻轻“吸”一下
+        drag.grp.forEach(function(p){
+          var rc=rcOf(p), nr=rc.row+dRow, nc=rc.col+dCol;
+          if(nr<0||nr>=cur.r||nc<0||nc>=cur.c) return;
+          var el=boardEl.children[posOf(nr,nc)];
+          if(el) el.classList.add("snap");
+        });
+      }
+      if(merged===true){
+        combo++;
+        Sound.merge(combo);
+        // 合并庆祝：粒子 + (≥2连击)徽章 + 震动，位置 = 移动后组的中心（换算到 boardwrap 坐标）
+        var ox=boardEl.offsetLeft, oy=boardEl.offsetTop, cx=0, cy=0, cnt=0;
+        drag.grp.forEach(function(p){
+          var rc=rcOf(p), nr=rc.row+dRow, nc=rc.col+dCol;
+          if(nr<0||nr>=cur.r||nc<0||nc>=cur.c) return;
+          cx+=(nc+0.5)*cur.cellW; cy+=(nr+0.5)*cur.cellH; cnt++;
+        });
+        if(cnt>0){
+          cx=ox+cx/cnt; cy=oy+cy/cnt;
+          burst(cx,cy,combo>=3?16:10);
+          if(combo>=2) comboBadge(cx,cy,combo);
+        }
+        buzz(15);
+      }
+      else if(merged===false){ combo=0; Sound.drop(); }   // 移动但无新合并：连击清零 + 松手“哒”
+      // merged===undefined -> 越界放弃，归位，不发声、不清连击
+    }else{
+      Sound.drop();                        // 拎起又放下（没移动）：轻“哒”
+    }
+    drag=null;
+  }
+  // 统计当前“已拼对”的相邻边数（用于判断合并/打碎是否发生）
+  function countJoined(){
+    var cnt=0;
+    for(var p=0;p<cur.n;p++){
+      var rc=rcOf(p);
+      if(rc.col<cur.c-1 && joined(p,p+1)) cnt++;
+      if(rc.row<cur.r-1 && joined(p,p+cur.c)) cnt++;
+    }
+    return cnt;
+  }
+  // 整组平移换位：把组 G 整体平移 (dCol,dRow)，把落点处被占的碎片整体换到 G 腾出的位置。
+  // 这是一个合法置换，并天然实现你想要的两种效果：
+  //  · 拖到另一处 -> 整组与那里的一组碎片互换位置；
+  //  · 拖到一个更大的合并块上 -> 那个大块被“打碎”（它的碎片被分散换走，合并解除）。
+  function tryMove(grp, dCol, dRow){
+    if(dCol===0 && dRow===0) return undefined;
+    var A=grp.slice();
+    var setA={}; A.forEach(function(p){ setA[p]=true; });
+    // 计算整组平移后的目标格子 B，并校验不越界
+    var B=[];
+    for(var i=0;i<A.length;i++){
+      var rc=rcOf(A[i]);
+      var nr=rc.row+dRow, nc=rc.col+dCol;
+      if(nr<0||nr>=cur.r||nc<0||nc>=cur.c) return undefined;   // 越界 -> 放弃本次移动，归位
+      B.push(posOf(nr,nc));
+    }
+    var setB={}; B.forEach(function(p){ setB[p]=true; });
+    var displaced = B.filter(function(p){ return !setA[p]; }); // 落点处被挤走的其他碎片
+    var vacated  = A.filter(function(p){ return !setB[p]; });  // G 腾出、等待接收的格子
+    if(displaced.length!==vacated.length) return undefined;    // 安全兜底
+    var before=countJoined();
+    var map={};
+    for(var i=0;i<A.length;i++) map[A[i]]=B[i];                  // G 整体平移
+    for(var i=0;i<displaced.length;i++) map[displaced[i]]=vacated[i]; // 被挤走的碎片填回腾出的格子
+    var old=cur.slots.slice();
+    var res=cur.slots.slice();
+    for(var from in map){ res[map[from]]=old[from]; }
+    cur.slots=res;
+    cur.moves++;
+    $("hudMoves").textContent=cur.moves;
+    render();                       // 重算分组 -> 相邻正确的碎片自动合并/打碎
+    var after=countJoined();
+    if(isSolved(cur.slots)) win();
+    return after>before;            // true=本次有新合并 -> 触发“叮”
+  }
+
+  // ---------- 提示 ----------
+  function hint(){
+    for(var pos=0; pos<cur.n; pos++){
+      if(cur.slots[pos]!==pos){
+        var targetPos=cur.slots.indexOf(pos);
+        var pieces=boardEl.children;
+        if(pieces[pos]) pieces[pos].classList.add("hint");
+        if(pieces[targetPos]) pieces[targetPos].classList.add("hint");
+        setTimeout(function(){
+          var hs=document.querySelectorAll(".piece.hint");
+          for(var i=0;i<hs.length;i++) hs[i].classList.remove("hint");
+        },1100);
+        break;
+      }
+    }
+  }
+
+  // ---------- 过关 ----------
+  function starsFor(moves,n){
+    if(moves<=n*1.5) return 3;
+    if(moves<=n*2.5) return 2;
+    return 1;
+  }
+  function win(){
+    pauseTimer();
+    cur.completed=true;
+    var theme=curTheme(), total=theme.pages.length, page=theme.pages[cur.lv-1];
+    var tp=themeProg(cur.tid);
+    var st=starsFor(cur.moves,cur.n);
+    var prev=tp.stars[cur.lv]||0;
+    if(st>prev) tp.stars[cur.lv]=st;
+    if(cur.lv+1>tp.unlocked) tp.unlocked=cur.lv+1;   // 通关最后一页也要把 unlocked 推进到 total+1，否则首页进度会少算最后一页
+    saveProgress(progress);
+    Sound.win();
+    confetti();                            // 撒花
+    buzz([40,60,40]);                      // 过关震动（两段）
+    // 三颗星逐颗弹出（fx 关闭时直接亮，不播动画）
+    var spans=$("winStars").children;
+    for(var i=0;i<spans.length;i++){
+      spans[i].className = i<st ? ("on"+(fxOn?" anim":"")) : "";
+      spans[i].style.setProperty("--d",(0.25+i*0.22)+"s");
+    }
+    // 本页的一句话剧情
+    $("winCaption").textContent = page.caption || "";
+    $("winCaption").style.display = page.caption ? "" : "none";
+    $("winInfo").textContent="步数 "+cur.moves+" · 用时 "+$("hudTime").textContent;
+    var last = cur.lv>=total;
+    $("winNext").style.display = last ? "none" : "";
+    $("winNextFloat").style.display = last ? "none" : "";
+    $("winOverlay").classList.remove("collapsed");
+    $("winOverlay").classList.add("active");
+  }
+
+  // ---------- 首页：主题（剧情）列表 ----------
+  function buildThemeList(){
+    var g=$("themeList"); g.innerHTML="";
+    THEMES.forEach(function(t){
+      var tp=themeProg(t.id), total=t.pages.length;
+      var done=Math.min(tp.unlocked-1, total); if(tp.unlocked>total) done=total;
+      var card=document.createElement("div");
+      card.className="tcard";
+      card.innerHTML="<img class='cover' src='"+t.cover+"' alt='' loading='lazy'>"+
+        "<div class='t-body'><div><div class='t-title'>"+t.title+"</div>"+
+        "<div class='t-sub'>共 "+total+" 页"+(done>=total?" · 已完结 ✨":"")+"</div>"+
+        "<div class='t-bar'><i style='width:"+Math.round(done/total*100)+"%'></i></div></div>"+
+        "<div class='t-prog'><b>"+done+"</b>/"+total+"<div>阅读进度</div></div></div>";
+      card.addEventListener("click",function(){ openChapter(t.id); });
+      g.appendChild(card);
+    });
+  }
+
+  // ---------- 章节地图（路径节点 = 每一页） ----------
+  function openChapter(tid){
+    cur.tid=tid;
+    var theme=themeById(tid);
+    $("chapterTitle").textContent=theme.title;
+    var tp=themeProg(tid), total=theme.pages.length;
+    var g=$("mapCol"); g.innerHTML="";
+    for(var lv=1; lv<=total; lv++){
+      (function(lv){
+        var page=theme.pages[lv-1];
+        var unlocked=lv<=tp.unlocked;
+        var st=tp.stars[lv]||0;
+        var node=document.createElement("div");
+        var isCur=(lv===tp.unlocked && lv<=total && st===0);
+        node.className="mapnode"+(unlocked?(st>0?" done":(isCur?" cur":"")):" locked");
+        // 左侧 = 第几页（圆钮）；右侧 = 已通关页面的缩略图（未通关则不显示）；
+        // 已通关时中间加一条虚线连接带，把圆钮和缩略图"缝"在一起
+        var right="";
+        if(st>0){
+          right="<div class='mlink'></div>"+
+                "<div class='mthumb'><img src='"+page.img+"' alt='' loading='lazy'>"+
+                "<span class='mstars'>"+"★★★".substr(0,st)+"</span></div>";
+        }
+        node.innerHTML="<div class='mcircle'>"+(unlocked?lv:"🔒")+"</div>"+right;
+        if(unlocked) node.addEventListener("click",function(){ startPage(tid,lv); });
+        g.appendChild(node);
+      })(lv);
+    }
+    show("chapter");
+  }
+
+  // ---------- 漫画阅读模式 ----------
+  var readerTid=null;
+  function openReader(tid, startIdx){
+    readerTid=tid;
+    var theme=themeById(tid), tp=themeProg(tid), total=theme.pages.length;
+    $("readerTitle").textContent=theme.title;
+    var track=$("readerTrack"); track.innerHTML="";
+    for(var i=0;i<total;i++){
+      (function(i){
+        var page=theme.pages[i], unlocked=(i+1)<=tp.unlocked;
+        var d=document.createElement("div");
+        d.className="rpage";
+        if(unlocked){
+          var im=document.createElement("img");
+          im.src=page.img; im.alt="第 "+(i+1)+" 页"; im.draggable=false;
+          d.appendChild(im);
+        }else{
+          d.innerHTML="<div class='rlock'><span class='big'>🔒</span>这一页还未解锁<br>拼完第 "+(i+1)+" 页就能看到啦</div>";
+        }
+        d.dataset.idx=i;
+        track.appendChild(d);
+      })(i);
+    }
+    $("reader").classList.add("active");
+    var idx=Math.max(0, Math.min(startIdx||0, total-1));
+    requestAnimationFrame(function(){ track.scrollLeft=idx*track.clientWidth; updReaderCap(); });
+  }
+  function updReaderCap(){
+    var track=$("readerTrack");
+    var w=track.clientWidth||1;
+    var i=Math.round(track.scrollLeft/w);
+    var theme=themeById(readerTid), tp=themeProg(readerTid), total=theme.pages.length;
+    if(i<0) i=0; if(i>total-1) i=total-1;
+    var unlocked=(i+1)<=tp.unlocked;
+    $("readerCapText").textContent = unlocked ? (theme.pages[i].caption||"") : "……";
+    $("readerPageNum").textContent = "第 "+(i+1)+" 页 / 共 "+total+" 页";
+  }
+  function closeReader(){ $("reader").classList.remove("active"); }
+
+  // ---------- 图片加载：按需加载当前关 + 空闲时后台预取下一关 ----------
+  // 关键优化：不再启动时全量下载所有图片。只加载当前要玩的那张；
+  // 玩的过程中用浏览器空闲时间（requestIdleCallback）预取下一关，做到“随开随玩”。
+  var IMG_DIMS={};            // src -> {w,h} 真实尺寸（用于按比例裁切）
+  var IMG_CACHE={};           // src -> true 已开始/完成加载，避免重复请求
+  function loadImage(src, onDone){
+    if(!src) return;
+    if(IMG_DIMS[src]){ if(onDone) onDone(); return; }
+    if(IMG_CACHE[src]) return;         // 已在加载中
+    IMG_CACHE[src]=true;
+    var im=new Image();
+    im.onload=function(){
+      IMG_DIMS[src]={w:im.naturalWidth,h:im.naturalHeight};
+      if(onDone) onDone();
+      // 若当前正在玩这一张，尺寸就绪后重排一次（按比例裁切）
+      if(screens.game.classList.contains("active") && cur.img===src) render();
+    };
+    im.onerror=function(){ delete IMG_CACHE[src]; };  // 失败允许重试
+    im.src=src;
+  }
+  // 浏览器空闲时预取本主题接下来 1-2 页的图片（不影响当前操作）
+  function prefetchAhead(tid, lv){
+    var run=function(){
+      var pages=themeById(tid).pages;
+      for(var k=1;k<=2;k++){ var L=pages[lv-1+k]; if(L) loadImage(L.img); }
+    };
+    if(window.requestIdleCallback) requestIdleCallback(run,{timeout:3000});
+    else setTimeout(run,800);
+  }
+
+  // ---------- 事件绑定 ----------
+  $("btnReset").addEventListener("click",function(){
+    if(confirm("确定重置所有进度？")){ progress=defaultProg(); saveProgress(progress); buildThemeList(); alert("已重置"); }
+  });
+  $("chapterBack").addEventListener("click",function(){ buildThemeList(); show("home"); });
+  $("gameBack").addEventListener("click",function(){ stopTimer(); openChapter(cur.tid); });
+  $("btnReader").addEventListener("click",function(){
+    var tp=themeProg(cur.tid);
+    openReader(cur.tid, Math.max(0,Math.min(tp.unlocked, curTheme().pages.length)-1));
+  });
+  $("readerClose").addEventListener("click",closeReader);
+  $("readerTrack").addEventListener("scroll",function(){
+    clearTimeout(this._t); var self=this; this._t=setTimeout(updReaderCap,60);
+  });
+  $("btnSound").addEventListener("click",function(){
+    var m=!Sound.isMuted();
+    Sound.setMuted(m);
+    this.classList.toggle("muted",m);
+    this.title = m ? "音效：关" : "音效：开";
+  });
+  // 动效开关（粒子/撒花/震动/星级动画）
+  var btnFx=$("btnFx");
+  if(!fxOn) btnFx.classList.add("muted");
+  btnFx.addEventListener("click",function(){
+    fxOn=!fxOn; saveFx();
+    this.classList.toggle("muted",!fxOn);
+    this.title = fxOn ? "动效：开" : "动效：关";
+  });
+  $("btnRestart").addEventListener("click",function(){ startPage(cur.tid, cur.lv); });
+  $("btnHint").addEventListener("click",hint);
+
+  // 看原图：按住显示
+  var peekEl=$("btnPeek"), peekOv=$("peekOverlay");
+  function peekOn(e){ e.preventDefault(); peekOv.classList.add("active"); }
+  function peekOff(){ peekOv.classList.remove("active"); }
+  peekEl.addEventListener("pointerdown",peekOn);
+  peekEl.addEventListener("pointerup",peekOff);
+  peekEl.addEventListener("pointerleave",peekOff);
+  peekOv.addEventListener("pointerup",peekOff);
+
+  $("winReplay").addEventListener("click",function(){ $("winOverlay").classList.remove("active"); startPage(cur.tid, cur.lv); });
+  $("winNext").addEventListener("click",function(){ $("winOverlay").classList.remove("active"); startPage(cur.tid, Math.min(cur.lv+1, curPages().length)); });
+  $("winNextFloat").addEventListener("click",function(){ $("winOverlay").classList.remove("active"); startPage(cur.tid, Math.min(cur.lv+1, curPages().length)); });
+  $("winSelect").addEventListener("click",function(){ $("winOverlay").classList.remove("active"); openChapter(cur.tid); });
+  // 收起 sheet 进入「欣赏模式」；欣赏时点击图片区域再把 sheet 升回来
+  $("winCollapse").addEventListener("click",function(){ $("winOverlay").classList.add("collapsed"); });
+  $("winScrim").addEventListener("click",function(){ if($("winOverlay").classList.contains("collapsed")) $("winOverlay").classList.remove("collapsed"); });
+
+  // ---------- 浏览器/系统生命周期：离开 Safari/Chrome 或切到后台时自动暂停计时 ----------
+  // iOS Safari 通常触发 visibilitychange；Page Lifecycle 事件作为兼容兜底。
+  function onPageVisibility(){
+    if(document.hidden) pauseTimer();
+    else resumeTimer();
+  }
+  document.addEventListener("visibilitychange",onPageVisibility);
+  window.addEventListener("pagehide",pauseTimer);
+  window.addEventListener("freeze",pauseTimer);
+  window.addEventListener("pageshow",resumeTimer);
+
+  // ---------- 游戏内拦截左缘右滑 ----------
+  // Safari/Chrome 的系统级“边缘返回”无法由网页 100% 关闭；这里在拼图界面捕获手势，
+  // 优先吃掉从最左 24px 向右的触摸移动，配合 CSS overscroll-behavior-x:none 避免中断游戏。
+  var edgeSwipeStartX=null, edgeSwipeStartY=null;
+  document.addEventListener("touchstart",function(e){
+    if(!screens.game.classList.contains("active") || !e.touches || !e.touches.length) return;
+    var t=e.touches[0];
+    edgeSwipeStartX=t.clientX; edgeSwipeStartY=t.clientY;
+  },{passive:true,capture:true});
+  document.addEventListener("touchmove",function(e){
+    if(edgeSwipeStartX===null || !e.touches || !e.touches.length) return;
+    var t=e.touches[0], dx=t.clientX-edgeSwipeStartX, dy=t.clientY-edgeSwipeStartY;
+    // 只吞最左缘向右的水平手势；棋盘其余位置的拖动完全不受影响。
+    if(edgeSwipeStartX<=24 && dx>0 && Math.abs(dx)>=Math.abs(dy)) e.preventDefault();
+  },{passive:false,capture:true});
+  function clearEdgeSwipe(){ edgeSwipeStartX=null; edgeSwipeStartY=null; }
+  document.addEventListener("touchend",clearEdgeSwipe,{passive:true,capture:true});
+  document.addEventListener("touchcancel",clearEdgeSwipe,{passive:true,capture:true});
+
+  // 屏幕尺寸变化时重新计算切片与缝隙
+  var rzT;
+  window.addEventListener("resize",function(){
+    if(screens.game.classList.contains("active")){ clearTimeout(rzT); rzT=setTimeout(render,150); }
+  });
+
+  // 初始：不再全量预载图片。先读清单再渲染主题列表；图片在真正开始某一页时才按需下载。
+  show("home");
+  buildThemeList();
+  loadManifest().then(function(){ if(screens.home.classList.contains("active")) buildThemeList(); });
+
+  // 注册 Service Worker：缓存已访问的图片，二刷/重玩秒开、支持离线（渐进增强，失败不影响游戏）
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>

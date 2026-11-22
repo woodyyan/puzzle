@@ -1,0 +1,109 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/chapter/index",
+    "pages/game/index",
+    "pages/reader/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "拼图闯关",
+    "navigationBarBackgroundColor": "#f6f2ec",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f2ec",
+    "backgroundTextStyle": "dark"
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json",
+  "subPackages": [
+    {
+      "root": "groups/g01",
+      "name": "g01",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "groups/g02",
+      "name": "g02",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "groups/g03",
+      "name": "g03",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "groups/g04",
+      "name": "g04",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "groups/g05",
+      "name": "g05",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "groups/g06",
+      "name": "g06",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "groups/g07",
+      "name": "g07",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "groups/g08",
+      "name": "g08",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "groups/g09",
+      "name": "g09",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "groups/g10",
+      "name": "g10",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    }
+  ]
+}

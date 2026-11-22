@@ -1,6 +1,44 @@
 {
   "themes": [
     {
+      "id": "tidegarden",
+      "title": "潮汐花园的夜访客",
+      "cover": "images/tidegarden/p01.webp",
+      "pages": [
+        {"img":"images/tidegarden/p01.webp","c":7,"r":7,"caption":"海崖花园被吹倒的篱笆一夜之间被扶正，沙地上只留一串湿漉漉的小脚印。"},
+        {"img":"images/tidegarden/p02.webp","c":7,"r":7,"caption":"小水獭侦探阿涟举起贝壳放大镜，跟着脚印穿过挂满彩色玻璃浮标的木栈道。"},
+        {"img":"images/tidegarden/p03.webp","c":7,"r":8,"caption":"花圃里断掉的小风车也被修好了，旁边多出一枚从没见过的蓝贝壳。"},
+        {"img":"images/tidegarden/p04.webp","c":7,"r":8,"caption":"晾晒的渔网下，阿涟发现会发亮的海藻和半枚圆圆的印痕。"},
+        {"img":"images/tidegarden/p05.webp","c":7,"r":9,"caption":"邻居们在广场议论「夜访者」，阿涟在沙地上比对着那串脚印的大小。"},
+        {"img":"images/tidegarden/p06.webp","c":7,"r":9,"caption":"黄昏，阿涟躲在彩色花房里守候，窗外一个模糊的小影子匆匆掠过。"},
+        {"img":"images/tidegarden/p07.webp","c":8,"r":10,"caption":"追到潮池边，脚印在覆满藤壶的礁石后消失，只剩一道水痕通向石缝。"},
+        {"img":"images/tidegarden/p08.webp","c":8,"r":10,"caption":"钻过海藻帘，岩洞里一只害羞的小章鱼正踮脚修补小螃蟹的木屋。"},
+        {"img":"images/tidegarden/p09.webp","c":8,"r":11,"caption":"真相揭开：小章鱼白天怕生，只在夜里悄悄帮大家修东西，是想交个朋友。"},
+        {"img":"images/tidegarden/p10.webp","c":8,"r":11,"caption":"阿涟举起小灯，第一次照亮小章鱼不好意思的笑脸和满地的修理工具。"},
+        {"img":"images/tidegarden/p11.webp","c":8,"r":12,"caption":"第二天清晨，大家把活儿留到白天，摆好茶点一起等它来。"},
+        {"img":"images/tidegarden/p12.webp","c":9,"r":12,"caption":"阳光下的海边花园，小章鱼终于和大家坐在一起，彩色浮标在风里轻轻摇晃。"}
+      ]
+    },
+    {
+      "id": "amberwood",
+      "title": "琥珀林失影谜案",
+      "cover": "images/amberwood/p01.webp",
+      "pages": [
+        {"img":"images/amberwood/p01.webp","c":7,"r":7,"caption":"琥珀森林的清晨，小獾侦探阿影发现松鼠的影子不见了，只剩一串银色脚印。"},
+        {"img":"images/amberwood/p02.webp","c":7,"r":7,"caption":"阿影提着青铜灯，沿着发光的银色脚印走进雾气弥漫的红叶小径。"},
+        {"img":"images/amberwood/p03.webp","c":7,"r":8,"caption":"木桥下的溪水里漂着一片会动的影子碎片，好奇的鱼儿围着他打转。"},
+        {"img":"images/amberwood/p04.webp","c":7,"r":8,"caption":"树屋村里传来惊呼：兔子和小刺猬的影子也在阳光下消失了。"},
+        {"img":"images/amberwood/p05.webp","c":7,"r":9,"caption":"青苔巨石上，一小团会呼吸的紫黑色雾气害羞地溜走了。"},
+        {"img":"images/amberwood/p06.webp","c":7,"r":9,"caption":"蘑菇圈的低枝上，被撕碎的影子像布片一样晾在半空。"},
+        {"img":"images/amberwood/p07.webp","c":8,"r":10,"caption":"阿影钻进树根隧道，洞壁上的影子像小剧场一样晃动起舞。"},
+        {"img":"images/amberwood/p08.webp","c":8,"r":10,"caption":"琥珀晶洞深处，一只圆滚滚的小影子兽抱着一堆借来的影子。"},
+        {"img":"images/amberwood/p09.webp","c":8,"r":11,"caption":"真相揭开：影子兽从没有自己的影子，借影子只是想不那么孤单。"},
+        {"img":"images/amberwood/p10.webp","c":8,"r":11,"caption":"阿影举起提灯，小影子兽第一次在晶石地上看见属于自己的影子。"},
+        {"img":"images/amberwood/p11.webp","c":8,"r":12,"caption":"森林里办起影子戏夜会，大家的影子都回来了，笑声传遍琥珀林。"},
+        {"img":"images/amberwood/p12.webp","c":9,"r":12,"caption":"月光下的林道上，阿影和小影子兽并肩回家，两个影子终于形影不离。"}
+      ]
+    },
+    {
       "id": "moonclock",
       "title": "月光星灯塔谜案",
       "cover": "images/moonclock/p01.webp",

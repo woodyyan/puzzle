@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "故事阅读",
+  "navigationBarBackgroundColor": "#171310",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#171310",
+  "disableScroll": true,
+  "usingComponents": {}
+}

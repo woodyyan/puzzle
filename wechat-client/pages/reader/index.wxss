@@ -1,0 +1,17 @@
+.screen.reader-screen { background: #171310; color: #f5efe4; padding-top: 6px; }
+.topbar.reader-topbar { padding-bottom: 10px; }
+.reader-topbar .icon-button { color: #fff; background: rgba(255, 255, 255, .12); border-color: transparent; box-shadow: none; }
+.reader-topbar .page-title { font-size: 15px; }
+.reader-count { flex-shrink: 0; font-size: 12px; color: #a59c90; }
+.reader-swiper { flex: 1; height: 0; min-height: 0; width: 100%; }
+.reader-page { height: 100%; width: 100%; display: flex; justify-content: center; align-items: center; padding: 4px; }
+.reader-image { display: block; width: 100%; height: 100%; }
+.reader-locked { display: flex; align-items: center; flex-direction: column; color: #8a857c; text-align: center; padding: 20px; }
+.reader-lock { position: relative; width: 42px; height: 48px; margin-bottom: 23px; opacity: .65; }
+.reader-lock-arch { position: absolute; top: 0; left: 7px; width: 28px; height: 30px; border: 4px solid #8a857c; border-radius: 18px 18px 0 0; }
+.reader-lock-body { position: absolute; bottom: 0; left: 0; width: 42px; height: 30px; background: #8a857c; border-radius: 7px; }
+.locked-title { font-size: 15px; margin-bottom: 9px; }
+.locked-copy { font-size: 12px; line-height: 1.8; }
+.reader-caption { flex-shrink: 0; padding: 14px 10px 18px; padding-bottom: calc(18px + env(safe-area-inset-bottom)); text-align: center; }
+.caption-text { color: #f5efe4; font-size: 15px; line-height: 1.65; min-height: 25px; }
+.reader-hint { display: block; margin-top: 10px; color: #82796d; font-size: 11px; }

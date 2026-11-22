@@ -1,0 +1,96 @@
+TAP version 13
+# Subtest: 固定 API、规则与 CommonJS / 浏览器 IIFE 导出
+ok 1 - 固定 API、规则与 CommonJS / 浏览器 IIFE 导出
+  ---
+  duration_ms: 1.396417
+  type: 'test'
+  ...
+# Subtest: 10000 固定随机盘与操作对照 snapshot：真实网格、DFS、相对连块、置换与副作用
+ok 2 - 10000 固定随机盘与操作对照 snapshot：真实网格、DFS、相对连块、置换与副作用
+  ---
+  duration_ms: 4671.326042
+  type: 'test'
+  ...
+# 随机案例 10000；覆盖统计 {"legal":2900,"illegal":7100,"overlap":732,"merged":199,"split":1726,"multi":5381,"relative":4901}
+# Subtest: 明确 DFS 次序、B-A 填 A-B 顺序、越界、零移与绝对正确碎片不锁定
+ok 3 - 明确 DFS 次序、B-A 填 A-B 顺序、越界、零移与绝对正确碎片不锁定
+  ---
+  duration_ms: 2.433041
+  type: 'test'
+  ...
+# Subtest: 原地 shuffle 的随机调用次数、默认 Math.random 与固定随机等价
+ok 4 - 原地 shuffle 的随机调用次数、默认 Math.random 与固定随机等价
+  ---
+  duration_ms: 3.649416
+  type: 'test'
+  ...
+# Subtest: 5000 尺寸差分：默认 grid 冷加载、独立封顶、fit 与 sliceRect 不取整
+ok 5 - 5000 尺寸差分：默认 grid 冷加载、独立封顶、fit 与 sliceRect 不取整
+  ---
+  duration_ms: 718.664167
+  type: 'test'
+  ...
+# Subtest: 原 render 抽取对照：碎片样式、缝和裁切位置不变
+ok 6 - 原 render 抽取对照：碎片样式、缝和裁切位置不变
+  ---
+  duration_ms: 62.837041
+  type: 'test'
+  ...
+# Subtest: 提示重复调用与重渲染后清理：保持 1100ms 动态查询时序
+ok 7 - 提示重复调用与重渲染后清理：保持 1100ms 动态查询时序
+  ---
+  duration_ms: 1.672458
+  type: 'test'
+  ...
+# Subtest: 拖拽 3px 阈值及正负半格/越界落点保持 Math.round 和原音效次序
+ok 8 - 拖拽 3px 阈值及正负半格/越界落点保持 Math.round 和原音效次序
+  ---
+  duration_ms: 30.445416
+  type: 'test'
+  ...
+# Subtest: 星级阈值与 10000 次进度差分：最高星、解锁末页+1、不可变与其他主题保留
+ok 9 - 星级阈值与 10000 次进度差分：最高星、解锁末页+1、不可变与其他主题保留
+  ---
+  duration_ms: 4024.344459
+  type: 'test'
+  ...
+# 进度差分 10000 次；星级阈值 756 例
+# Subtest: startPage 冷加载时先设图片和显示，再用默认 aspect 算 grid，之后不改网格
+ok 10 - startPage 冷加载时先设图片和显示，再用默认 aspect 算 grid，之后不改网格
+  ---
+  duration_ms: 3.169375
+  type: 'test'
+  ...
+# Subtest: snapshot 样式、markup、全部字面字符串、fallback 和非玩法脚本逐字不变
+ok 11 - snapshot 样式、markup、全部字面字符串、fallback 和非玩法脚本逐字不变
+  ---
+  duration_ms: 5.839541
+  type: 'test'
+  ...
+# Subtest: Web 规则映射直接读取 Core.RULES，harness 使用各自真实常量与 onMove
+ok 12 - Web 规则映射直接读取 Core.RULES，harness 使用各自真实常量与 onMove
+  ---
+  duration_ms: 2.364625
+  type: 'test'
+  ...
+# Subtest: 隔离注入不同 threshold/aspect/seam：Web 真 wrapper 与小程序生成核心跟随规则
+ok 13 - 隔离注入不同 threshold/aspect/seam：Web 真 wrapper 与小程序生成核心跟随规则
+  ---
+  duration_ms: 37.191583
+  type: 'test'
+  ...
+# Subtest: 同步产物字节与 sha256 一致，首次插入/幂等/--check 差异退出且不写入
+ok 14 - 同步产物字节与 sha256 一致，首次插入/幂等/--check 差异退出且不写入
+  ---
+  duration_ms: 285.237542
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9859.502833

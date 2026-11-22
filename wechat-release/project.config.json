@@ -1,0 +1,20 @@
+{
+  "description": "拼图故事集独立微信小程序客户端",
+  "projectname": "puzzle-wechat",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "./",
+  "appid": "touristappid",
+  "libVersion": "latest",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "minifyWXSS": true,
+    "minifyWXML": true
+  },
+  "packOptions": {
+    "ignore": [{ "type": "folder", "value": "tests" }],
+    "include": []
+  }
+}

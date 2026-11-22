@@ -1,0 +1,24 @@
+.button.read-button { padding: 10px 16px; border-radius: 14px; }
+.chapter-summary { padding: 0 4px 12px; color: #8b877d; font-size: 11px; flex-shrink: 0; }
+.map-scroll { flex: 1; height: 0; min-height: 0; }
+.chapter-map { position: relative; padding-top: 25px; padding-bottom: 36px; }
+.map-line { position: absolute; top: 0; bottom: 60px; left: 50%; border-left: 3px dashed rgba(120, 90, 60, .17); }
+.map-node { display: flex; align-items: center; width: 214px; min-height: 92px; margin: 0 auto 22px; position: relative; }
+.map-node.left { transform: translateX(-28px); }
+.map-node.right { transform: translateX(28px); }
+.map-circle { width: 56px; height: 56px; flex-shrink: 0; border: 3px solid #fff; border-radius: 50%; background: #fff; color: #34322e; box-shadow: 0 6px 18px rgba(120, 90, 60, .12); display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 800; position: relative; z-index: 1; }
+.done .map-circle { color: #8a5a00; background: linear-gradient(135deg, #ffe9c2, #ffd88a); }
+.current .map-circle { background: linear-gradient(135deg, #ef7d4f, #e76a3a); color: #fff; }
+.locked { opacity: .50; }
+.locked .map-circle { background: #eee8df; }
+.map-link { flex: 1; border-top: 2px dashed rgba(232, 165, 60, .55); margin: 0 -5px; }
+.map-thumb { width: 64px; height: 92px; border: 2px solid #fff; border-radius: 12px; overflow: hidden; position: relative; z-index: 1; background: #e9e3d8; box-shadow: 0 6px 18px rgba(120, 90, 60, .12); }
+.map-thumb image { width: 100%; height: 100%; display: block; }
+.map-stars { position: absolute; bottom: 0; left: 0; right: 0; padding: 12px 0 4px; text-align: center; color: #f0b24a; font-size: 12px; letter-spacing: 1px; background: linear-gradient(to top, rgba(20, 15, 10, .7), transparent); }
+.node-label { margin-left: 19px; font-size: 12px; color: #8b877d; background: #f6f2ec; padding: 5px 8px; border-radius: 10px; }
+.current .node-label { color: #e76a3a; font-weight: 600; }
+.lock-icon { position: relative; width: 20px; height: 24px; }
+.lock-arch { position: absolute; width: 13px; height: 14px; top: 0; left: 3px; border: 2px solid #8b877d; border-radius: 8px 8px 0 0; }
+.lock-body { position: absolute; width: 20px; height: 15px; bottom: 0; left: 0; background: #8b877d; border-radius: 4px; }
+.map-end { padding-top: 7px; text-align: center; font-size: 11px; color: #8b877d; position: relative; }
+@media (max-width: 340px) { .map-node { width: 190px; } .map-node.left { transform: translateX(-20px); } .map-node.right { transform: translateX(20px); } }

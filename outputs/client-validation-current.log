@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: 已有资源服务立即返回与本地完全相同的 338 关 manifest
+ok 1 - 已有资源服务立即返回与本地完全相同的 338 关 manifest
+  ---
+  duration_ms: 138.194042
+  type: 'test'
+  ...
+# Subtest: Content 与 sync-content 来源投影逐字段对应，shared 核心字节一致，不读取 HTML fallback
+ok 2 - Content 与 sync-content 来源投影逐字段对应，shared 核心字节一致，不读取 HTML fallback
+  ---
+  duration_ms: 45850.232416
+  type: 'test'
+  ...
+# Subtest: Resources 真实 HTTP 下载三张 WebP、SHA-256、temp/copy、Promise 去重与断网冷重启
+ok 3 - Resources 真实 HTTP 下载三张 WebP、SHA-256、temp/copy、Promise 去重与断网冷重启
+  ---
+  duration_ms: 1121.69375
+  type: 'test'
+  ...
+# Subtest: Resources 同长度但摘要不符的真实下载 Buffer 必须拒绝，不能复制进缓存
+ok 4 - Resources 同长度但摘要不符的真实下载 Buffer 必须拒绝，不能复制进缓存
+  ---
+  duration_ms: 449.2675
+  type: 'test'
+  ...
+# Subtest: Resources 缓存命中依赖真实 stat，并可由现存完整文件重建内存索引
+ok 5 - Resources 缓存命中依赖真实 stat，并可由现存完整文件重建内存索引
+  ---
+  duration_ms: 822.1755
+  type: 'test'
+  ...
+# Subtest: Resources pin 防止在用图被驱逐，unpin 后按容量淘汰并调用真实内存 unlink
+ok 6 - Resources pin 防止在用图被驱逐，unpin 后按容量淘汰并调用真实内存 unlink
+  ---
+  duration_ms: 793.146542
+  type: 'test'
+  ...
+# Subtest: Resources 当前 ensure 提升排队预取优先级，不能被更早的预取抢先
+ok 7 - Resources 当前 ensure 提升排队预取优先级，不能被更早的预取抢先
+  ---
+  duration_ms: 765.908458
+  type: 'test'
+  ...
+# Subtest: Resources 并发复制必须计入预留容量，不能两个下载同时突破缓存上限
+ok 8 - Resources 并发复制必须计入预留容量，不能两个下载同时突破缓存上限
+  ---
+  duration_ms: 557.855917
+  type: 'test'
+  ...
+# Subtest: Progress 只读微信 v1 key，不迁移 Web；最高星、末页+1、冷启动与 reset 不删图片
+ok 9 - Progress 只读微信 v1 key，不迁移 Web；最高星、末页+1、冷启动与 reset 不删图片
+  ---
+  duration_ms: 322.264583
+  type: 'test'
+  ...
+# Subtest: Game 真实 Page 生命周期下载图片、适配网格、源切片与单指拖拽逐项对照 Core
+ok 10 - Game 真实 Page 生命周期下载图片、适配网格、源切片与单指拖拽逐项对照 Core
+  ---
+  duration_ms: 1299.680542
+  type: 'test'
+  ...
+# Subtest: Game 当前图片接入真实 Resources.pin，页面卸载解除保护
+ok 11 - Game 当前图片接入真实 Resources.pin，页面卸载解除保护
+  ---
+  duration_ms: 1283.661917
+  type: 'test'
+  ...
+# Subtest: Game 经触摸完成后的计分、重玩、下一页、末页与两种返回路径
+ok 12 - Game 经触摸完成后的计分、重玩、下一页、末页与两种返回路径
+  ---
+  duration_ms: 1503.6185
+  type: 'test'
+  ...
+# Subtest: Home 展示 28 主题、章节 locks 与阅读解锁投影；阅读不改变星级
+ok 13 - Home 展示 28 主题、章节 locks 与阅读解锁投影；阅读不改变星级
+  ---
+  duration_ms: 1338.661458
+  type: 'test'
+  ...
+# Subtest: Sound 音频解锁、静音与 dispose 的 timeout 清理完全使用内存和虚拟计时器
+ok 14 - Sound 音频解锁、静音与 dispose 的 timeout 清理完全使用内存和虚拟计时器
+  ---
+  duration_ms: 103.762
+  type: 'test'
+  ...
+# Subtest: 静态检查真实四页四文件、WXML handlers、引用与项目配置；测试明确不打包
+ok 15 - 静态检查真实四页四文件、WXML handlers、引用与项目配置；测试明确不打包
+  ---
+  duration_ms: 80176.569417
+  type: 'test'
+  ...
+# Subtest: 静态检查负例：JS 语法与浏览器全局、WXML 可选链/箭头/方法调用/缺失 handler/href
+ok 16 - 静态检查负例：JS 语法与浏览器全局、WXML 可选链/箭头/方法调用/缺失 handler/href
+  ---
+  duration_ms: 0.723791
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136531.349875

@@ -24,4 +24,13 @@ images/hood/*.png
 images/raccoon/*.png
 images/scarecrow/*.png
 images/paintbrush/*.png
+images/tidegarden/*.png
+images/amberwood/*.png
 images/moonclock/*.png
+
+shared/
+tools/
+tests/
+wechat-client/
+wechat-release/
+outputs/

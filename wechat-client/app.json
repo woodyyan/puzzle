@@ -1,0 +1,271 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/chapter/index",
+    "pages/game/index",
+    "pages/reader/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "拼图闯关",
+    "navigationBarBackgroundColor": "#f6f2ec",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f2ec",
+    "backgroundTextStyle": "dark"
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json",
+  "subPackages": [
+    {
+      "root": "stories/amberwood",
+      "name": "amberwood",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/moonclock",
+      "name": "moonclock",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/paintbrush",
+      "name": "paintbrush",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/scarecrow",
+      "name": "scarecrow",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/raccoon",
+      "name": "raccoon",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/hood",
+      "name": "hood",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/whale",
+      "name": "whale",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/starfox",
+      "name": "starfox",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/cat",
+      "name": "cat",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/chameleon",
+      "name": "chameleon",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/snail",
+      "name": "snail",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/ant",
+      "name": "ant",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/mill",
+      "name": "mill",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/bamboo",
+      "name": "bamboo",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/owl",
+      "name": "owl",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/bridge",
+      "name": "bridge",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/robot",
+      "name": "robot",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/candy",
+      "name": "candy",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/library",
+      "name": "library",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/balloon",
+      "name": "balloon",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/mail",
+      "name": "mail",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/jungle",
+      "name": "jungle",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/toys",
+      "name": "toys",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/desert",
+      "name": "desert",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/deep",
+      "name": "deep",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/bakery",
+      "name": "bakery",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/sky",
+      "name": "sky",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    },
+    {
+      "root": "stories/classic",
+      "name": "classic",
+      "pages": [
+        "pages/chapter/index",
+        "pages/game/index",
+        "pages/reader/index"
+      ]
+    }
+  ]
+}

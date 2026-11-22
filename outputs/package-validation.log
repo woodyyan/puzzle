@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: 分包 checker 返回主包兼容字段、所有页面和互不重复的真实静态字节
+ok 1 - 分包 checker 返回主包兼容字段、所有页面和互不重复的真实静态字节
+  ---
+  duration_ms: 5.165708
+  type: 'test'
+  ...
+# Subtest: 工厂 dispatcher 遍历相对 require、递归展开 include，读取真实函数而不调用 handler
+ok 2 - 工厂 dispatcher 遍历相对 require、递归展开 include，读取真实函数而不调用 handler
+  ---
+  duration_ms: 6.650792
+  type: 'test'
+  ...
+# Subtest: 直接函数字段、函数简写与 Component methods 的 handler 都由 dispatcher 识别
+ok 3 - 直接函数字段、函数简写与 Component methods 的 handler 都由 dispatcher 识别
+  ---
+  duration_ms: 2.645792
+  type: 'test'
+  ...
+# Subtest: dispatcher 不把依赖中的未注册函数、data 属性或非函数字段当成 handler
+ok 4 - dispatcher 不把依赖中的未注册函数、data 属性或非函数字段当成 handler
+  ---
+  duration_ms: 3.580834
+  type: 'test'
+  ...
+# Subtest: 页面必须真实注册，其他模块的 Page 注册不能冒充本页 handler
+ok 5 - 页面必须真实注册，其他模块的 Page 注册不能冒充本页 handler
+  ---
+  duration_ms: 2.723125
+  type: 'test'
+  ...
+# Subtest: 递归 require 的 index.js 与 JSON 均可解析，循环依赖不递归溢出
+ok 6 - 递归 require 的 index.js 与 JSON 均可解析，循环依赖不递归溢出
+  ---
+  duration_ms: 1.487125
+  type: 'test'
+  ...
+# Subtest: 递归 include 循环、模板文件缺失和 WXML 标签错误均报告
+ok 7 - 递归 include 循环、模板文件缺失和 WXML 标签错误均报告
+  ---
+  duration_ms: 2.994416
+  type: 'test'
+  ...
+# Subtest: 分包可引用主包 JS、WXML、WXSS、图片和组件，不复制模板实现
+ok 8 - 分包可引用主包 JS、WXML、WXSS、图片和组件，不复制模板实现
+  ---
+  duration_ms: 1.649167
+  type: 'test'
+  ...
+# Subtest: 负例：主包到分包、分包到其他分包的 JS/WXML/WXSS/资源/组件引用被拒绝
+ok 9 - 负例：主包到分包、分包到其他分包的 JS/WXML/WXSS/资源/组件引用被拒绝
+  ---
+  duration_ms: 30.726958
+  type: 'test'
+  ...
+# Subtest: 明确静态页面导航检查声明且允许跨包，普通 flags 和动态 mapping 不被误报
+ok 10 - 明确静态页面导航检查声明且允许跨包，普通 flags 和动态 mapping 不被误报
+  ---
+  duration_ms: 4.148458
+  type: 'test'
+  ...
+# Subtest: 负例：缺分包声明、非法 root、重复重叠 root/name、独立分包以及缺少必要页面文件
+ok 11 - 负例：缺分包声明、非法 root、重复重叠 root/name、独立分包以及缺少必要页面文件
+  ---
+  duration_ms: 17.443709
+  type: 'test'
+  ...
+# Subtest: 负例：主包和单个分包各自 2 MiB，总包保守 20 MiB，不把总包误作主包
+ok 12 - 负例：主包和单个分包各自 2 MiB，总包保守 20 MiB，不把总包误作主包
+  ---
+  duration_ms: 10.530166
+  type: 'test'
+  ...
+# Subtest: ignore 静态规则影响各包字节，必需页面与引用被排除仍报告
+ok 13 - ignore 静态规则影响各包字节，必需页面与引用被排除仍报告
+  ---
+  duration_ms: 3.345083
+  type: 'test'
+  ...
+# Subtest: 引用不可越出根目录，缺少 require/资源也明确报告
+ok 14 - 引用不可越出根目录，缺少 require/资源也明确报告
+  ---
+  duration_ms: 2.435
+  type: 'test'
+  ...
+# Subtest: 映射 fixtures 不硬依赖真实根目录，所有 assets/covers/packages 对象对应实际文件
+ok 15 - 映射 fixtures 不硬依赖真实根目录，所有 assets/covers/packages 对象对应实际文件
+  ---
+  duration_ms: 3.508958
+  type: 'test'
+  ...
+# Subtest: 负例：JPEG 字节/hash、原图 sourceHash、丢失/额外/重复映射及未声明分包
+ok 16 - 负例：JPEG 字节/hash、原图 sourceHash、丢失/额外/重复映射及未声明分包
+  ---
+  duration_ms: 24.338542
+  type: 'test'
+  ...
+# Subtest: 存在 fixture 原始 manifest 时校验总 sourceHash、关卡与主题完整性
+ok 17 - 存在 fixture 原始 manifest 时校验总 sourceHash、关卡与主题完整性
+  ---
+  duration_ms: 3.898542
+  type: 'test'
+  ...
+# Subtest: 真实生成物：28 个普通分包、338 个关卡 JPEG、84 个 wrapper 加 4 个主包页面
+ok 18 - 真实生成物：28 个普通分包、338 个关卡 JPEG、84 个 wrapper 加 4 个主包页面
+  ---
+  duration_ms: 169382.107917
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 169516.489917

@@ -1,0 +1,72 @@
+TAP version 13
+# Subtest: 真实发布根含隐藏文件递归计数 <=490/500，纯运行文件清单无遗漏或陈旧文件，checker 零错误
+ok 1 - 真实发布根含隐藏文件递归计数 <=490/500，纯运行文件清单无遗漏或陈旧文件，checker 零错误
+  ---
+  duration_ms: 70596.748709
+  type: 'test'
+  ...
+# 真实发布输出：490/500 文件；主包=553120，总包=17691795 字节；g01=1638926，g02=1315525，g03=1669303，g04=1744398，g05=1746446，g06=1806744，g07=1747338，g08=1821952，g09=1822518，g10=1825525
+# Subtest: schema1 的 10 普通 groups/28 themes/34 pages 一一对应，wrapper 三文件且全局仅导入一次主模板样式
+ok 2 - schema1 的 10 普通 groups/28 themes/34 pages 一一对应，wrapper 三文件且全局仅导入一次主模板样式
+  ---
+  duration_ms: 9547.424917
+  type: 'test'
+  ...
+# Subtest: 338 张关卡 JPEG 逐项与原 WebP/旧派生 JPEG 哈希尺寸对应，28 covers 原字节保留，source map/Core 不变
+ok 3 - 338 张关卡 JPEG 逐项与原 WebP/旧派生 JPEG 哈希尺寸对应，28 covers 原字节保留，source map/Core 不变
+  ---
+  duration_ms: 115901.180542
+  type: 'test'
+  ...
+# Subtest: 338 packaged 资源 API 只映射真实 release 文件，不访问网络/FSM/loadSubpackage 或资源存储
+ok 4 - 338 packaged 资源 API 只映射真实 release 文件，不访问网络/FSM/loadSubpackage 或资源存储
+  ---
+  duration_ms: 262.168417
+  type: 'test'
+  ...
+# Subtest: 全部28主题均可由同组 wrapper onLoad({tid}) 选择，非法 tid 默认组首项，有效跨组 tid 拒绝且不读图
+ok 5 - 全部28主题均可由同组 wrapper onLoad({tid}) 选择，非法 tid 默认组首项，有效跨组 tid 拒绝且不读图
+  ---
+  duration_ms: 16000.693708
+  type: 'test'
+  ...
+# Subtest: 导航动态使用 groups map root，34 声明路由覆盖全部主题；主包 deep redirect 后生命周期不读图
+ok 6 - 导航动态使用 groups map root，34 声明路由覆盖全部主题；主包 deep redirect 后生命周期不读图
+  ---
+  duration_ms: 4843.407166
+  type: 'test'
+  ...
+# Subtest: 首页28 covers 原主包路径正确且点击进入动态 group chapter，不加载故事图
+ok 7 - 首页28 covers 原主包路径正确且点击进入动态 group chapter，不加载故事图
+  ---
+  duration_ms: 420.684584
+  type: 'test'
+  ...
+# Subtest: 全部主题 chapter/game/reader 路由携带 tid，已解锁未通关可阅读，读图和翻页不改变进度
+ok 8 - 全部主题 chapter/game/reader 路由携带 tid，已解锁未通关可阅读，读图和翻页不改变进度
+  ---
+  duration_ms: 3091.11775
+  type: 'test'
+  ...
+# Subtest: 同 route 不同 tid 不能 navigateBack，真实同主题 chapter 栈可返回，无章节栈正确 redirect
+ok 9 - 同 route 不同 tid 不能 navigateBack，真实同主题 chapter 栈可返回，无章节栈正确 redirect
+  ---
+  duration_ms: 5977.092625
+  type: 'test'
+  ...
+# Subtest: 每group真实 game onReady 校验 JPEG 哈希/头/尺寸和 pieceId 切片，再触摸获胜评分、next/replay 留在同theme同path
+ok 10 - 每group真实 game onReady 校验 JPEG 哈希/头/尺寸和 pieceId 切片，再触摸获胜评分、next/replay 留在同theme同path
+  ---
+  duration_ms: 3135.383084
+  type: 'test'
+  ...
+# 真实 Canvas/触摸覆盖：10 groups + 1 缩放舍入案例；22 次 JPEG 读图，33 次评分档位验证。
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 229786.512375

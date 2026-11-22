@@ -1,0 +1,56 @@
+@import "pages/chapter/index.wxss";
+@import "pages/game/index.wxss";
+@import "pages/reader/index.wxss";
+page {
+  height: 100%;
+  background: #f6f2ec;
+  color: #34322e;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-size: 14px;
+}
+view, text, button, scroll-view, swiper, swiper-item, image, canvas { box-sizing: border-box; }
+button { margin: 0; line-height: 1.35; }
+button::after { border: 0; }
+.screen {
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  margin: 0 auto;
+  padding: 8px 12px 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.topbar { display: flex; align-items: center; gap: 10px; padding: 8px 2px 14px; flex-shrink: 0; }
+.page-title { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, .08);
+  border-radius: 14px;
+  background: #fff;
+  color: #34322e;
+  font-size: 26px;
+  box-shadow: 0 3px 10px rgba(120, 90, 60, .10);
+}
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ef7d4f, #e76a3a);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(231, 106, 58, .24);
+}
+.button.ghost { background: #fff; color: #34322e; border: 1px solid rgba(0, 0, 0, .08); box-shadow: 0 3px 10px rgba(120, 90, 60, .10); }
+.pressed { opacity: .85; transform: scale(.97); }
+.muted { color: #8b877d; }
+.safe-bottom { padding-bottom: 14px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }

@@ -334,6 +334,149 @@
 </div>
 
 <script>
+// PUZZLE_CORE_START sha256:2d681bd426760c21b36af2394bc3e8a739b2084a427f82aff126fca7bd1915d9
+(function(root, factory){
+  "use strict";
+  if(typeof module === "object" && module.exports){
+    module.exports = factory();
+  }else{
+    root.PuzzleCore = factory();
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this, function(){
+  "use strict";
+
+  var RULES = {
+    minPieceWidth:45, minPieceHeight:50, minGrid:3,
+    defaultAspect:805/1200, seam:2, dragThreshold:3
+  };
+
+  function rcOf(pos,c){ return {row:Math.floor(pos/c), col:pos%c}; }
+  function posOf(row,col,c){ return row*c+col; }
+  function shuffle(a,rng){
+    if(rng === undefined) rng=Math.random;
+    for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+    return a;
+  }
+  function isSolved(s){ for(var i=0;i<s.length;i++){ if(s[i]!==i) return false;} return true; }
+
+  function joined(slots,c,a,b){
+    var ra=rcOf(a,c), rb=rcOf(b,c);
+    var sa=slots[a], sb=slots[b];
+    var dr=rb.row-ra.row, dc=rb.col-ra.col;
+    if(dr===0 && dc===1)  return (sa % c !== c-1) && (sb === sa+1);
+    if(dr===0 && dc===-1) return (sa % c !== 0)   && (sb === sa-1);
+    if(dr===1 && dc===0)  return sb === sa + c;
+    if(dr===-1 && dc===0) return sb === sa - c;
+    return false;
+  }
+  function computeGroups(slots,c,r){
+    var n=c*r, groupId=new Array(n).fill(-1), groups=[];
+    for(var p=0;p<n;p++){
+      if(groupId[p]===-1){
+        var id=groups.length, comp=[], stack=[p];
+        groupId[p]=id;
+        while(stack.length){
+          var q=stack.pop(); comp.push(q);
+          var rc=rcOf(q,c);
+          var nb=[[rc.row-1,rc.col],[rc.row+1,rc.col],[rc.row,rc.col-1],[rc.row,rc.col+1]];
+          for(var k=0;k<4;k++){
+            var nr=nb[k][0], nc=nb[k][1];
+            if(nr<0||nr>=r||nc<0||nc>=c) continue;
+            var np=posOf(nr,nc,c);
+            if(groupId[np]===-1 && joined(slots,c,q,np)){ groupId[np]=id; stack.push(np); }
+          }
+        }
+        groups.push(comp);
+      }
+    }
+    return {groups:groups, groupId:groupId};
+  }
+  function countJoined(slots,c,r){
+    var cnt=0;
+    for(var p=0;p<c*r;p++){
+      var rc=rcOf(p,c);
+      if(rc.col<c-1 && joined(slots,c,p,p+1)) cnt++;
+      if(rc.row<r-1 && joined(slots,c,p,p+c)) cnt++;
+    }
+    return cnt;
+  }
+  function translateGroup(slots,c,r,grp,dCol,dRow){
+    if(dCol===0 && dRow===0) return null;
+    var A=grp.slice();
+    var setA={}; A.forEach(function(p){ setA[p]=true; });
+    var B=[];
+    for(var i=0;i<A.length;i++){
+      var rc=rcOf(A[i],c);
+      var nr=rc.row+dRow, nc=rc.col+dCol;
+      if(nr<0||nr>=r||nc<0||nc>=c) return null;
+      B.push(posOf(nr,nc,c));
+    }
+    var setB={}; B.forEach(function(p){ setB[p]=true; });
+    // 保持 DFS 组顺序：B-A 的碎片依次填回 A-B，不对槽位排序。
+    var displaced=B.filter(function(p){ return !setA[p]; });
+    var vacated=A.filter(function(p){ return !setB[p]; });
+    if(displaced.length!==vacated.length) return null;
+    var before=countJoined(slots,c,r), map={};
+    for(var i=0;i<A.length;i++) map[A[i]]=B[i];
+    for(var i=0;i<displaced.length;i++) map[displaced[i]]=vacated[i];
+    var old=slots.slice(), res=slots.slice();
+    for(var from in map){ res[map[from]]=old[from]; }
+    var after=countJoined(res,c,r);
+    return {slots:res, merged:after>before, before:before, after:after};
+  }
+  function hintPositions(slots){
+    for(var pos=0;pos<slots.length;pos++){
+      if(slots[pos]!==pos) return [pos,slots.indexOf(pos)];
+    }
+    return [];
+  }
+  function starsFor(moves,n){
+    if(moves<=n*1.5) return 3;
+    if(moves<=n*2.5) return 2;
+    return 1;
+  }
+  function fitSize(wrapW,wrapH,aspect){
+    var bw=wrapW, bh=bw/aspect;
+    if(bh>wrapH){ bh=wrapH; bw=bh*aspect; }
+    return {width:bw, height:bh};
+  }
+  function adaptiveGrid(mc,mr,wrapW,wrapH,aspect){
+    if(wrapW===0||wrapH===0) return {c:mc, r:mr};
+    if(aspect === undefined) aspect=RULES.defaultAspect;
+    var size=fitSize(wrapW,wrapH,aspect);
+    var maxC=Math.max(RULES.minGrid, Math.floor(size.width/RULES.minPieceWidth));
+    var maxR=Math.max(RULES.minGrid, Math.floor(size.height/RULES.minPieceHeight));
+    return {c:Math.min(mc,maxC), r:Math.min(mr,maxR)};
+  }
+  function sliceRect(pieceId,c,r,imgW,imgH){
+    var rc=rcOf(pieceId,c), sw=imgW/c, sh=imgH/r;
+    return {sx:rc.col*sw, sy:rc.row*sh, sw:sw, sh:sh};
+  }
+  function advanceProgress(progress,tid,lv,stars){
+    var next=Object.assign({},progress), themes=Object.assign({},progress.themes);
+    var tp=Object.assign({},themes[tid] || {unlocked:1, stars:{}});
+    tp.stars=Object.assign({},tp.stars);
+    var prev=tp.stars[lv]||0;
+    if(stars>prev) tp.stars[lv]=stars;
+    if(lv+1>tp.unlocked) tp.unlocked=lv+1;
+    Object.defineProperty(themes,tid,{value:tp, enumerable:true, writable:true, configurable:true});
+    next.themes=themes;
+    return next;
+  }
+  function defaultProgress(){ return {themes:{}}; }
+
+  return {
+    VERSION:"1.0.0", RULES:RULES,
+    rcOf:rcOf, posOf:posOf, shuffle:shuffle, isSolved:isSolved,
+    joined:joined, computeGroups:computeGroups, countJoined:countJoined,
+    translateGroup:translateGroup, hintPositions:hintPositions, starsFor:starsFor,
+    adaptiveGrid:adaptiveGrid, fitSize:fitSize, sliceRect:sliceRect,
+    advanceProgress:advanceProgress, defaultProgress:defaultProgress
+  };
+});
+// PUZZLE_CORE_END
+</script>
+<script>
 (function(){
   "use strict";
 
@@ -722,7 +865,37 @@
     {img:"images/moonclock/p12.webp",c:9,r:12,caption:"星灯再度照亮月光镇，迷路的小萤火虫找到方向，阿寻也找到了谜题的答案。"}
   ];
 
+  var AMBERWOOD_PAGES = [
+    {img:"images/amberwood/p01.webp",c:7,r:7,caption:"琥珀森林的清晨，小獾侦探阿影发现松鼠的影子不见了，只剩一串银色脚印。"},
+    {img:"images/amberwood/p02.webp",c:7,r:7,caption:"阿影提着青铜灯，沿着发光的银色脚印走进雾气弥漫的红叶小径。"},
+    {img:"images/amberwood/p03.webp",c:7,r:8,caption:"木桥下的溪水里漂着一片会动的影子碎片，好奇的鱼儿围着他打转。"},
+    {img:"images/amberwood/p04.webp",c:7,r:8,caption:"树屋村里传来惊呼：兔子和小刺猬的影子也在阳光下消失了。"},
+    {img:"images/amberwood/p05.webp",c:7,r:9,caption:"青苔巨石上，一小团会呼吸的紫黑色雾气害羞地溜走了。"},
+    {img:"images/amberwood/p06.webp",c:7,r:9,caption:"蘑菇圈的低枝上，被撕碎的影子像布片一样晾在半空。"},
+    {img:"images/amberwood/p07.webp",c:8,r:10,caption:"阿影钻进树根隧道，洞壁上的影子像小剧场一样晃动起舞。"},
+    {img:"images/amberwood/p08.webp",c:8,r:10,caption:"琥珀晶洞深处，一只圆滚滚的小影子兽抱着一堆借来的影子。"},
+    {img:"images/amberwood/p09.webp",c:8,r:11,caption:"真相揭开：影子兽从没有自己的影子，借影子只是想不那么孤单。"},
+    {img:"images/amberwood/p10.webp",c:8,r:11,caption:"阿影举起提灯，小影子兽第一次在晶石地上看见属于自己的影子。"},
+    {img:"images/amberwood/p11.webp",c:8,r:12,caption:"森林里办起影子戏夜会，大家的影子都回来了，笑声传遍琥珀林。"},
+    {img:"images/amberwood/p12.webp",c:9,r:12,caption:"月光下的林道上，阿影和小影子兽并肩回家，两个影子终于形影不离。"}
+  ];
+  var TIDEGARDEN_PAGES = [
+    {img:"images/tidegarden/p01.webp",c:7,r:7,caption:"海崖花园被吹倒的篱笆一夜之间被扶正，沙地上只留一串湿漉漉的小脚印。"},
+    {img:"images/tidegarden/p02.webp",c:7,r:7,caption:"小水獭侦探阿涟举起贝壳放大镜，跟着脚印穿过挂满彩色玻璃浮标的木栈道。"},
+    {img:"images/tidegarden/p03.webp",c:7,r:8,caption:"花圃里断掉的小风车也被修好了，旁边多出一枚从没见过的蓝贝壳。"},
+    {img:"images/tidegarden/p04.webp",c:7,r:8,caption:"晾晒的渔网下，阿涟发现会发亮的海藻和半枚圆圆的印痕。"},
+    {img:"images/tidegarden/p05.webp",c:7,r:9,caption:"邻居们在广场议论「夜访者」，阿涟在沙地上比对着那串脚印的大小。"},
+    {img:"images/tidegarden/p06.webp",c:7,r:9,caption:"黄昏，阿涟躲在彩色花房里守候，窗外一个模糊的小影子匆匆掠过。"},
+    {img:"images/tidegarden/p07.webp",c:8,r:10,caption:"追到潮池边，脚印在覆满藤壶的礁石后消失，只剩一道水痕通向石缝。"},
+    {img:"images/tidegarden/p08.webp",c:8,r:10,caption:"钻过海藻帘，岩洞里一只害羞的小章鱼正踮脚修补小螃蟹的木屋。"},
+    {img:"images/tidegarden/p09.webp",c:8,r:11,caption:"真相揭开：小章鱼白天怕生，只在夜里悄悄帮大家修东西，是想交个朋友。"},
+    {img:"images/tidegarden/p10.webp",c:8,r:11,caption:"阿涟举起小灯，第一次照亮小章鱼不好意思的笑脸和满地的修理工具。"},
+    {img:"images/tidegarden/p11.webp",c:8,r:12,caption:"第二天清晨，大家把活儿留到白天，摆好茶点一起等它来。"},
+    {img:"images/tidegarden/p12.webp",c:9,r:12,caption:"阳光下的海边花园，小章鱼终于和大家坐在一起，彩色浮标在风里轻轻摇晃。"}
+  ];
   var FALLBACK_THEMES = [
+    {id:"tidegarden", title:"潮汐花园的夜访客", cover:"images/tidegarden/p01.webp", pages:TIDEGARDEN_PAGES},
+    {id:"amberwood", title:"琥珀林失影谜案", cover:"images/amberwood/p01.webp", pages:AMBERWOOD_PAGES},
     {id:"moonclock", title:"月光星灯塔谜案", cover:"images/moonclock/p01.webp", pages:MOONCLOCK_PAGES},
     {id:"paintbrush", title:"失踪的画笔", cover:"images/paintbrush/p01.webp", pages:PAINTBRUSH_PAGES},
     {id:"scarecrow", title:"稻草人的神秘夜行", cover:"images/scarecrow/p01.webp", pages:SCARECROW_PAGES},
@@ -769,17 +942,17 @@
   }
 
   // 合并后的缝隙宽度（px）。组内为 0，组间为 S。
-  var SEAM = 2;
+  var SEAM = PuzzleCore.RULES.seam;
   var SEAM_COLOR = "#e6e0d6"; // 与 --seam 一致，用于缝遮罩
 
   // ---------- 自适应碎片数 ----------
   // 决定“好不好点”的是每块碎片在屏幕上的实际大小，而非固定 c×r。
   // 用「每块最小舒适尺寸」反推当前设备能容纳的最大网格，再用 manifest 网格当难度上限封顶：
   // 同一关 iPhone 自动 ≤8×10，iPad/桌面能跑满甚至更大，横竖屏切换也会在下次进关时重算。
-  var MIN_PIECE_W = 45;            // 每块碎片最小宽度(px)。45 -> iPhone 竖屏棋盘约 8 列
-  var MIN_PIECE_H = 50;            // 每块碎片最小高度(px)。50 -> iPhone 竖屏约 10 行（配合宽度封顶 ≈8×10）
-  var MIN_GRID  = 3;               // 最少 3×3
-  var DEFAULT_IMG_ASPECT = 805/1200; // 图片默认宽高比（与生成图一致的 2:3 竖图）
+  var MIN_PIECE_W = PuzzleCore.RULES.minPieceWidth;            // 每块碎片最小宽度(px)。45 -> iPhone 竖屏棋盘约 8 列
+  var MIN_PIECE_H = PuzzleCore.RULES.minPieceHeight;            // 每块碎片最小高度(px)。50 -> iPhone 竖屏约 10 行（配合宽度封顶 ≈8×10）
+  var MIN_GRID  = PuzzleCore.RULES.minGrid;               // 最少 3×3
+  var DEFAULT_IMG_ASPECT = PuzzleCore.RULES.defaultAspect; // 图片默认宽高比（与生成图一致的 2:3 竖图）
 
   // ---------- 音效（Web Audio API 实时合成，无需任何外部音频文件） ----------
   // 直接利用浏览器发声，单文件、可离线、零资源；首次在用户手势内解锁（iOS 要求）。
@@ -898,7 +1071,7 @@
 
   // ---------- 进度存储（v2：按主题分组；自动从 v1 迁移到 classic 主题） ----------
   var SKEY = "puzzle_progress_v2";
-  function defaultProg(){ return {themes:{}}; }
+  function defaultProg(){ return PuzzleCore.defaultProgress(); }
   function loadProgress(){
     var p=null;
     try{ p=JSON.parse(localStorage.getItem(SKEY)); }catch(e){}
@@ -932,14 +1105,11 @@
   function curTheme(){ return themeById(cur.tid); }
   function curPages(){ return curTheme().pages; }
 
-  function rcOf(pos){ return {row:Math.floor(pos/cur.c), col:pos%cur.c}; }
-  function posOf(row,col){ return row*cur.c+col; }
+  function rcOf(pos){ return PuzzleCore.rcOf(pos,cur.c); }
+  function posOf(row,col){ return PuzzleCore.posOf(row,col,cur.c); }
 
-  function shuffle(a){
-    for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
-    return a;
-  }
-  function isSolved(s){ for(var i=0;i<s.length;i++){ if(s[i]!==i) return false;} return true; }
+  function shuffle(a){ return PuzzleCore.shuffle(a); }
+  function isSolved(s){ return PuzzleCore.isSolved(s); }
 
   function startPage(tid, lv){
     var theme=themeById(tid), total=theme.pages.length;
@@ -1010,10 +1180,9 @@
     if(wrapW===0||wrapH===0) return false;
     var d=IMG_DIMS[cur.img];
     var imgA = d ? (d.w/d.h) : (cur.c/cur.r);
-    var bw=wrapW, bh=bw/imgA;
-    if(bh>wrapH){ bh=wrapH; bw=bh*imgA; }
-    boardEl.style.width=bw+"px";
-    boardEl.style.height=bh+"px";
+    var size=PuzzleCore.fitSize(wrapW,wrapH,imgA);
+    boardEl.style.width=size.width+"px";
+    boardEl.style.height=size.height+"px";
     return true;
   }
 
@@ -1025,16 +1194,7 @@
     if(wrapW===0||wrapH===0) return {c:mc, r:mr};        // 量不到就先用上限
     var d=IMG_DIMS[cur.img];
     var imgA = d ? (d.w/d.h) : DEFAULT_IMG_ASPECT;       // 图片未载时用默认竖图比例
-    // 棋盘实际像素（与 fitBoard 同逻辑：按比例完整放进可用区域）
-    var bw=wrapW, bh=bw/imgA;
-    if(bh>wrapH){ bh=wrapH; bw=bh*imgA; }
-    var maxC=Math.max(MIN_GRID, Math.floor(bw/MIN_PIECE_W));
-    var maxR=Math.max(MIN_GRID, Math.floor(bh/MIN_PIECE_H));
-    // 宽、高独立封顶（不等比）：列不超过 maxC、行不超过 maxR。
-    // 这样 iPhone 后期稳定封顶 ≈8×10，iPad/桌面则能跑满 manifest 设定的更大网格。
-    var c=Math.min(mc, maxC);
-    var r=Math.min(mr, maxR);
-    return {c:c, r:r};
+    return PuzzleCore.adaptiveGrid(mc,mr,wrapW,wrapH,imgA);
   }
 
   // ---------- 分组（合并）计算 ----------
@@ -1046,38 +1206,12 @@
     // 关键：方向由【棋盘网格坐标】决定，且水平合并必须校验【碎片内容】的行列边界。
     // 否则当“图片最右列碎片”与“下一行最左列碎片”在棋盘上水平相邻时，
     // 会因 slots 恰为 ±1 被误判为已拼对（它们在图里其实是一上一下）。
-    var ra=rcOf(a), rb=rcOf(b);
-    var sa=cur.slots[a], sb=cur.slots[b];
-    var dr=rb.row-ra.row, dc=rb.col-ra.col;
-    if(dr===0 && dc===1)  return (sa % cur.c !== cur.c-1) && (sb === sa+1); // 右邻：a 不能在图片最右列
-    if(dr===0 && dc===-1) return (sa % cur.c !== 0)         && (sb === sa-1); // 左邻：a 不能在图片最左列
-    if(dr===1 && dc===0)  return sb === sa + cur.c;                          // 下邻
-    if(dr===-1 && dc===0) return sb === sa - cur.c;                          // 上邻
-    return false;
+    return PuzzleCore.joined(cur.slots,cur.c,a,b);
   }
   function computeGroups(){
-    var groupId=new Array(cur.n).fill(-1);
-    var groups=[];
-    for(var p=0;p<cur.n;p++){
-      if(groupId[p]===-1){
-        var id=groups.length, comp=[], stack=[p];
-        groupId[p]=id;
-        while(stack.length){
-          var q=stack.pop(); comp.push(q);
-          var rc=rcOf(q);
-          var nb=[[rc.row-1,rc.col],[rc.row+1,rc.col],[rc.row,rc.col-1],[rc.row,rc.col+1]];
-          for(var k=0;k<4;k++){
-            var nr=nb[k][0], nc=nb[k][1];
-            if(nr<0||nr>=cur.r||nc<0||nc>=cur.c) continue;
-            var np=posOf(nr,nc);
-            if(groupId[np]===-1 && joined(q,np)){ groupId[np]=id; stack.push(np); }
-          }
-        }
-        groups.push(comp);
-      }
-    }
-    cur.groups=groups;
-    cur.groupId=groupId;
+    var result=PuzzleCore.computeGroups(cur.slots,cur.c,cur.r);
+    cur.groups=result.groups;
+    cur.groupId=result.groupId;
   }
 
   function render(){
@@ -1151,7 +1285,7 @@
     if(!drag) return;
     e.preventDefault();
     var dx=e.clientX-drag.startX, dy=e.clientY-drag.startY;
-    if(Math.abs(dx)>3||Math.abs(dy)>3) drag.moved=true;
+    if(Math.abs(dx)>PuzzleCore.RULES.dragThreshold||Math.abs(dy)>PuzzleCore.RULES.dragThreshold) drag.moved=true;
     drag.grp.forEach(function(p){
       var el=boardEl.children[p];
       el.style.transform="translate("+dx+"px,"+dy+"px) scale(1.03)";
@@ -1203,43 +1337,16 @@
     drag=null;
   }
   // 统计当前“已拼对”的相邻边数（用于判断合并/打碎是否发生）
-  function countJoined(){
-    var cnt=0;
-    for(var p=0;p<cur.n;p++){
-      var rc=rcOf(p);
-      if(rc.col<cur.c-1 && joined(p,p+1)) cnt++;
-      if(rc.row<cur.r-1 && joined(p,p+cur.c)) cnt++;
-    }
-    return cnt;
-  }
+  function countJoined(){ return PuzzleCore.countJoined(cur.slots,cur.c,cur.r); }
   // 整组平移换位：把组 G 整体平移 (dCol,dRow)，把落点处被占的碎片整体换到 G 腾出的位置。
   // 这是一个合法置换，并天然实现你想要的两种效果：
   //  · 拖到另一处 -> 整组与那里的一组碎片互换位置；
   //  · 拖到一个更大的合并块上 -> 那个大块被“打碎”（它的碎片被分散换走，合并解除）。
   function tryMove(grp, dCol, dRow){
-    if(dCol===0 && dRow===0) return undefined;
-    var A=grp.slice();
-    var setA={}; A.forEach(function(p){ setA[p]=true; });
-    // 计算整组平移后的目标格子 B，并校验不越界
-    var B=[];
-    for(var i=0;i<A.length;i++){
-      var rc=rcOf(A[i]);
-      var nr=rc.row+dRow, nc=rc.col+dCol;
-      if(nr<0||nr>=cur.r||nc<0||nc>=cur.c) return undefined;   // 越界 -> 放弃本次移动，归位
-      B.push(posOf(nr,nc));
-    }
-    var setB={}; B.forEach(function(p){ setB[p]=true; });
-    var displaced = B.filter(function(p){ return !setA[p]; }); // 落点处被挤走的其他碎片
-    var vacated  = A.filter(function(p){ return !setB[p]; });  // G 腾出、等待接收的格子
-    if(displaced.length!==vacated.length) return undefined;    // 安全兜底
+    var result=PuzzleCore.translateGroup(cur.slots,cur.c,cur.r,grp,dCol,dRow);
+    if(result===null) return undefined;
     var before=countJoined();
-    var map={};
-    for(var i=0;i<A.length;i++) map[A[i]]=B[i];                  // G 整体平移
-    for(var i=0;i<displaced.length;i++) map[displaced[i]]=vacated[i]; // 被挤走的碎片填回腾出的格子
-    var old=cur.slots.slice();
-    var res=cur.slots.slice();
-    for(var from in map){ res[map[from]]=old[from]; }
-    cur.slots=res;
+    cur.slots=result.slots;
     cur.moves++;
     $("hudMoves").textContent=cur.moves;
     render();                       // 重算分组 -> 相邻正确的碎片自动合并/打碎
@@ -1250,36 +1357,30 @@
 
   // ---------- 提示 ----------
   function hint(){
-    for(var pos=0; pos<cur.n; pos++){
-      if(cur.slots[pos]!==pos){
-        var targetPos=cur.slots.indexOf(pos);
-        var pieces=boardEl.children;
-        if(pieces[pos]) pieces[pos].classList.add("hint");
-        if(pieces[targetPos]) pieces[targetPos].classList.add("hint");
-        setTimeout(function(){
-          var hs=document.querySelectorAll(".piece.hint");
-          for(var i=0;i<hs.length;i++) hs[i].classList.remove("hint");
-        },1100);
-        break;
-      }
+    var positions=PuzzleCore.hintPositions(cur.slots);
+    if(positions.length){
+      var pos=positions[0], targetPos=positions[1];
+      var pieces=boardEl.children;
+      if(pieces[pos]) pieces[pos].classList.add("hint");
+      if(pieces[targetPos]) pieces[targetPos].classList.add("hint");
+      setTimeout(function(){
+        var hs=document.querySelectorAll(".piece.hint");
+        for(var i=0;i<hs.length;i++) hs[i].classList.remove("hint");
+      },1100);
     }
   }
 
   // ---------- 过关 ----------
-  function starsFor(moves,n){
-    if(moves<=n*1.5) return 3;
-    if(moves<=n*2.5) return 2;
-    return 1;
-  }
+  function starsFor(moves,n){ return PuzzleCore.starsFor(moves,n); }
   function win(){
     pauseTimer();
     cur.completed=true;
     var theme=curTheme(), total=theme.pages.length, page=theme.pages[cur.lv-1];
     var tp=themeProg(cur.tid);
     var st=starsFor(cur.moves,cur.n);
-    var prev=tp.stars[cur.lv]||0;
-    if(st>prev) tp.stars[cur.lv]=st;
-    if(cur.lv+1>tp.unlocked) tp.unlocked=cur.lv+1;   // 通关最后一页也要把 unlocked 推进到 total+1，否则首页进度会少算最后一页
+    var next=PuzzleCore.advanceProgress(progress,cur.tid,cur.lv,st).themes[cur.tid];
+    tp.stars=next.stars;
+    tp.unlocked=next.unlocked;   // 通关最后一页也要把 unlocked 推进到 total+1，否则首页进度会少算最后一页
     saveProgress(progress);
     Sound.win();
     confetti();                            // 撒花

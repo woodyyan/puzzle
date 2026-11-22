@@ -1,0 +1,24 @@
+<view class="screen home-screen">
+  <view class="home-heading">
+    <text class="home-title">拼图故事集</text>
+    <text class="home-subtitle">把温暖的故事，一片片拼起来</text>
+  </view>
+  <scroll-view class="theme-list" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+    <view class="theme-card" wx:for="{{themes}}" wx:key="id" data-tid="{{item.id}}" bindtap="onThemeTap" hover-class="pressed">
+      <image class="theme-cover" src="{{item.cover}}" mode="aspectFill" lazy-load="{{true}}" webp="{{true}}" data-tid="{{item.id}}" bindload="onCoverLoad" />
+      <view class="theme-body">
+        <view class="theme-info">
+          <text class="theme-title">{{item.title}}</text>
+          <text class="theme-subtitle">共 {{item.total}} 页<text wx:if="{{item.finished}}"> · 已完结</text></text>
+          <view class="progress-track"><view class="progress-fill" style="width: {{item.percent}}%;"></view></view>
+        </view>
+        <view class="theme-progress">
+          <view><text class="done-count">{{item.done}}</text><text> / {{item.total}}</text></view>
+          <text class="progress-label">完成进度</text>
+        </view>
+      </view>
+    </view>
+    <view class="list-end">每完成一页，解锁下一段故事</view>
+  </scroll-view>
+  <view class="home-reset safe-bottom"><button class="reset-button" bindtap="onReset" hover-class="pressed">重置进度</button></view>
+</view>

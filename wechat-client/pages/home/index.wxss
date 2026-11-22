@@ -1,0 +1,18 @@
+.home-heading { padding: 16px 4px 20px; flex-shrink: 0; }
+.home-title { display: block; font-size: 27px; font-weight: 800; color: #e76a3a; letter-spacing: 1px; }
+.home-subtitle { display: block; margin-top: 7px; font-size: 12px; color: #8b877d; letter-spacing: 1px; }
+.theme-list { flex: 1; min-height: 0; height: 0; }
+.theme-card { margin: 3px 2px 14px; overflow: hidden; background: #fff; border: 1px solid rgba(0, 0, 0, .06); border-radius: 20px; box-shadow: 0 6px 18px rgba(120, 90, 60, .12); }
+.theme-cover { display: block; width: 100%; height: 108px; background: #e9e3d8; }
+.theme-body { display: flex; align-items: center; gap: 14px; padding: 12px 14px 14px; }
+.theme-info { flex: 1; min-width: 0; }
+.theme-title { display: block; font-size: 16px; font-weight: 800; }
+.theme-subtitle { display: block; margin-top: 4px; font-size: 11px; color: #8b877d; }
+.progress-track { height: 5px; margin-top: 9px; overflow: hidden; border-radius: 99px; background: #e9e3d8; }
+.progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #f0b24a, #e76a3a); }
+.theme-progress { flex-shrink: 0; text-align: right; color: #8b877d; font-size: 12px; }
+.done-count { color: #e76a3a; font-weight: 800; font-size: 19px; }
+.progress-label { display: block; font-size: 10px; margin-top: 5px; }
+.list-end { padding: 3px 0 15px; color: #8b877d; font-size: 11px; text-align: center; }
+.home-reset { flex-shrink: 0; padding-top: 8px; }
+.reset-button { width: 100px; padding: 5px 0; background: transparent; color: #8b877d; font-size: 12px; text-decoration: underline; }

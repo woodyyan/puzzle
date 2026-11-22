@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: 同组多主题共享三个页面，封面按主题而非分包 name 核验，主包四页仍保留四文件
+ok 1 - 同组多主题共享三个页面，封面按主题而非分包 name 核验，主包四页仍保留四文件
+  ---
+  duration_ms: 11.082458
+  type: 'test'
+  ...
+# Subtest: groups 和 packages 支持明确 pages:3 计数，仍与实际三个声明页面一致
+ok 2 - groups 和 packages 支持明确 pages:3 计数，仍与实际三个声明页面一致
+  ---
+  duration_ms: 11.081
+  type: 'test'
+  ...
+# Subtest: 内存发布规模：10 分组、28 主题封面、338 JPEG、30 三文件 wrapper、34 页和 490 文件
+ok 3 - 内存发布规模：10 分组、28 主题封面、338 JPEG、30 三文件 wrapper、34 页和 490 文件
+  ---
+  duration_ms: 70.431542
+  type: 'test'
+  ...
+# Subtest: 每页 JS/WXML 必需，JSON/WXSS 可缺失，存在的可选文件被 ignore 仍报错
+ok 4 - 每页 JS/WXML 必需，JSON/WXSS 可缺失，存在的可选文件被 ignore 仍报错
+  ---
+  duration_ms: 69.569625
+  type: 'test'
+  ...
+# Subtest: 存在的可选 JSON 仍解析并检验组件引用，组件 JSON 声明仍必需而 WXSS 可省略
+ok 5 - 存在的可选 JSON 仍解析并检验组件引用，组件 JSON 声明仍必需而 WXSS 可省略
+  ---
+  duration_ms: 29.2515
+  type: 'test'
+  ...
+# Subtest: app.wxss 三种主页面样式可共享，缺失或忽略的 import 和存在的 wrapper 样式引用仍检验
+ok 6 - app.wxss 三种主页面样式可共享，缺失或忽略的 import 和存在的 wrapper 样式引用仍检验
+  ---
+  duration_ms: 21.506917
+  type: 'test'
+  ...
+# Subtest: 主包单模板 include 校验真实 handler，不因 wrapper 缺样式放松 WXML 和 dispatcher
+ok 7 - 主包单模板 include 校验真实 handler，不因 wrapper 缺样式放松 WXML 和 dispatcher
+  ---
+  duration_ms: 14.012166
+  type: 'test'
+  ...
+# Subtest: 预览 500 文件通过，501 文件失败：忽略 tests 和隐藏目录文件全部计入
+ok 8 - 预览 500 文件通过，501 文件失败：忽略 tests 和隐藏目录文件全部计入
+  ---
+  duration_ms: 79.194208
+  type: 'test'
+  ...
+# Subtest: 默认不强制源码限制，开发根 740 文件保留；选项必须是布尔值
+ok 9 - 默认不强制源码限制，开发根 740 文件保留；选项必须是布尔值
+  ---
+  duration_ms: 147.472917
+  type: 'test'
+  ...
+# Subtest: 分组声明与 packages 联合校验 root/name/pages/成员，不使用相似名称猜测
+ok 10 - 分组声明与 packages 联合校验 root/name/pages/成员，不使用相似名称猜测
+  ---
+  duration_ms: 127.884458
+  type: 'test'
+  ...
+# Subtest: 分组 JPEG 必须属于主题精确声明的分包，禁止跨组、相似 root 与逃出路径
+ok 11 - 分组 JPEG 必须属于主题精确声明的分包，禁止跨组、相似 root 与逃出路径
+  ---
+  duration_ms: 23.886166
+  type: 'test'
+  ...
+# Subtest: 封面必须有主题 package 和唯一分组且属于主包，每个组成员都必须有封面
+ok 12 - 封面必须有主题 package 和唯一分组且属于主包，每个组成员都必须有封面
+  ---
+  duration_ms: 25.928208
+  type: 'test'
+  ...
+# Subtest: 旧无 groups 映射仍按精确主题分包名和完整 pages 匹配
+ok 13 - 旧无 groups 映射仍按精确主题分包名和完整 pages 匹配
+  ---
+  duration_ms: 33.700916
+  type: 'test'
+  ...
+# Subtest: 分组映射保留 bytes/hash/sourceHash、JPEG 全映射和原图元数据，不降低校验
+ok 14 - 分组映射保留 bytes/hash/sourceHash、JPEG 全映射和原图元数据，不降低校验
+  ---
+  duration_ms: 74.719917
+  type: 'test'
+  ...
+# Subtest: 存在原始 manifest 时保留完整主题、关卡、sourceHash 和原图检查
+ok 15 - 存在原始 manifest 时保留完整主题、关卡、sourceHash 和原图检查
+  ---
+  duration_ms: 43.225958
+  type: 'test'
+  ...
+# Subtest: 分组重叠、独立分包、跨组 JS/WXML/组件及未声明导航继续拒绝
+ok 16 - 分组重叠、独立分包、跨组 JS/WXML/组件及未声明导航继续拒绝
+  ---
+  duration_ms: 34.9015
+  type: 'test'
+  ...
+# Subtest: 主包与每组各 2 MiB、总包 20 MiB 继续按打包事实独立计算
+ok 17 - 主包与每组各 2 MiB、总包 20 MiB 继续按打包事实独立计算
+  ---
+  duration_ms: 36.477917
+  type: 'test'
+  ...
+# Subtest: CLI helper 支持绝对 directory 与 preview，默认有 release 时强制限制否则只检查开发根
+ok 18 - CLI helper 支持绝对 directory 与 preview，默认有 release 时强制限制否则只检查开发根
+  ---
+  duration_ms: 0.821833
+  type: 'test'
+  ...
+# Subtest: 内存 CLI 输出真实文件数和未强制提醒，preview 超限设置失败退出码
+ok 19 - 内存 CLI 输出真实文件数和未强制提醒，preview 超限设置失败退出码
+  ---
+  duration_ms: 58.271125
+  type: 'test'
+  ...
+# Subtest: 无参数 CLI 自动选 release 并限制 501，否则开发根 740 仅提醒
+ok 20 - 无参数 CLI 自动选 release 并限制 501，否则开发根 740 仅提醒
+  ---
+  duration_ms: 104.908084
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1025.152709
