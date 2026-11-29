@@ -1,6 +1,25 @@
 {
   "themes": [
     {
+      "id": "scarves",
+      "title": "小熊的暖围巾铺",
+      "cover": "images/scarves/p01.webp",
+      "pages": [
+        {"img":"images/scarves/p01.webp","c":7,"r":7,"caption":"秋风起，小熊阿绒看见森林里的小动物冻得发抖，决心为大家织围巾。"},
+        {"img":"images/scarves/p02.webp","c":7,"r":7,"caption":"他收拾树屋阁楼的小工坊，准备把它变成温暖的围巾铺。"},
+        {"img":"images/scarves/p03.webp","c":7,"r":8,"caption":"柜门一开，五颜六色的毛线球滚了满地，阿绒笑得合不拢嘴。"},
+        {"img":"images/scarves/p04.webp","c":7,"r":8,"caption":"他把旧织机架到窗边，仔细穿好第一根彩线。"},
+        {"img":"images/scarves/p05.webp","c":7,"r":9,"caption":"第一条橙色围巾织好了，围在小兔子脖子上，暖烘烘的。"},
+        {"img":"images/scarves/p06.webp","c":7,"r":9,"caption":"小松鼠得到一条蓝莓色围巾，蓬松的尾巴再也不怕冷了。"},
+        {"img":"images/scarves/p07.webp","c":8,"r":10,"caption":"夜深了，阿绒还在灯下织着缀满星星的围巾，小兔子静静陪在一旁。"},
+        {"img":"images/scarves/p08.webp","c":8,"r":10,"caption":"毛线快用完了，森林朋友们抱着自家的毛线球排队送来。"},
+        {"img":"images/scarves/p09.webp","c":8,"r":11,"caption":"大家围坐成一圈一起织围巾，小工坊里满是笑声。"},
+        {"img":"images/scarves/p10.webp","c":8,"r":11,"caption":"初雪落下，广场上的每个小动物都围着彩色围巾。"},
+        {"img":"images/scarves/p11.webp","c":8,"r":12,"caption":"朋友们合力织成一条彩虹围巾，悄悄围到阿绒的脖子上。"},
+        {"img":"images/scarves/p12.webp","c":9,"r":12,"caption":"长桌摆满热可可，大家戴着围巾坐在飘雪的广场上，暖意融融。"}
+      ]
+    },
+    {
       "id": "tidegarden",
       "title": "潮汐花园的夜访客",
       "cover": "images/tidegarden/p01.webp",
