@@ -1,6 +1,25 @@
 {
   "themes": [
     {
+      "id": "summertrain",
+      "title": "晚霞列车的夏日约定",
+      "cover": "images/summertrain/p01.webp",
+      "pages": [
+        {"img":"images/summertrain/p01.webp","c":7,"r":7,"caption":"初夏的山坡小站，小夏在盛开的绣球花旁等着第一班列车。"},
+        {"img":"images/summertrain/p02.webp","c":7,"r":7,"caption":"列车穿过金色稻田，她隔着车窗第一次望见远处城市的天际线。"},
+        {"img":"images/summertrain/p03.webp","c":7,"r":8,"caption":"城市天桥上，一阵晚风吹落了红色发夹，一位少年替她捡起。"},
+        {"img":"images/summertrain/p04.webp","c":7,"r":8,"caption":"夏日祭的玻璃风铃摊前，夕阳穿过一串串清亮的小铃铛。"},
+        {"img":"images/summertrain/p05.webp","c":7,"r":9,"caption":"回到山间神社，她把风铃挂上枝头，合掌许下一个愿望。"},
+        {"img":"images/summertrain/p06.webp","c":7,"r":9,"caption":"祭典的黄昏，灯笼与屋台铺满山坡，她抬头望着发光的云。"},
+        {"img":"images/summertrain/p07.webp","c":8,"r":10,"caption":"彗星划过紫金色的积雨云，整片山谷都被温柔地照亮。"},
+        {"img":"images/summertrain/p08.webp","c":8,"r":10,"caption":"第二天清晨，她坐上列车去寻找那片曾见过的天际线。"},
+        {"img":"images/summertrain/p09.webp","c":8,"r":11,"caption":"午后骤雨，她在城市车站的玻璃穹顶下看雨滴透光。"},
+        {"img":"images/summertrain/p10.webp","c":8,"r":11,"caption":"雨停了，双彩虹跨过城市与山丘，她站在观景台上。"},
+        {"img":"images/summertrain/p11.webp","c":8,"r":12,"caption":"黄昏的观景台，少年也在，两人在同一片晚霞下相视而笑。"},
+        {"img":"images/summertrain/p12.webp","c":9,"r":12,"caption":"夏末的小站绣球花再开，列车驶过漫天晚霞，夏天留下温柔的约定。"}
+      ]
+    },
+    {
       "id": "scarves",
       "title": "小熊的暖围巾铺",
       "cover": "images/scarves/p01.webp",
