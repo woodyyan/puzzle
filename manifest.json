@@ -1,6 +1,25 @@
 {
   "themes": [
     {
+      "id": "wishballoon",
+      "title": "装满愿望的气球",
+      "cover": "images/wishballoon/p01.webp",
+      "pages": [
+        {"img":"images/wishballoon/p01.webp","c":7,"r":7,"caption":"清晨的气球店里，小象波波给小女孩系上一只装着小星星的愿望气球并放飞，窗边留着一枚空挂钩。"},
+        {"img":"images/wishballoon/p02.webp","c":7,"r":7,"caption":"午后店门口，一只没有颜色的气球飘进来，波波仰头伸手接住了它。"},
+        {"img":"images/wishballoon/p03.webp","c":7,"r":8,"caption":"小镇石阶坡道上，波波推着蓝色小三轮载上行李出发，把无色气球拴在背上。"},
+        {"img":"images/wishballoon/p04.webp","c":7,"r":8,"caption":"海边渔港，波波俯身把无色气球递给小渔童，渔童指着自己已经升空的纸船气球。"},
+        {"img":"images/wishballoon/p05.webp","c":7,"r":9,"caption":"雪山松林的灯笼节里，波波举着无色气球向围炉的一家人询问，众人各自捧着暖灯愿望气球。"},
+        {"img":"images/wishballoon/p06.webp","c":7,"r":9,"caption":"沙漠峡谷的集市上，波波穿过香料摊与驼队把无色气球高高举起，头顶飘满彩色愿望气球。"},
+        {"img":"images/wishballoon/p07.webp","c":8,"r":10,"caption":"夜晚的大城市广场上，成百上千愿望气球升上夜空，波波独自站在喷泉边捧着无色气球仰望。"},
+        {"img":"images/wishballoon/p08.webp","c":8,"r":10,"caption":"峡谷吊桥的风暴里，狂风卷走无色气球，波波跃起抓住细绳、被拖过摇晃的桥面并护住它。"},
+        {"img":"images/wishballoon/p09.webp","c":8,"r":11,"caption":"风暴后的山坡黄昏，波波抱膝坐着，从透明气球表面看见沿途的人与地方，也看见自己的倒影。"},
+        {"img":"images/wishballoon/p10.webp","c":8,"r":11,"caption":"山坡顶上，波波用鼻尖轻触气球、系上珊瑚红丝带，气球第一次漾出暖色并浮出小小气球店的光。"},
+        {"img":"images/wishballoon/p11.webp","c":8,"r":12,"caption":"暖色气球牵着波波飞回小镇，沿途拜访过的人们举着彩色愿望气球在广场迎接。"},
+        {"img":"images/wishballoon/p12.webp","c":9,"r":12,"caption":"清晨的气球店里，波波把如今有颜色的气球系上窗边空挂钩，小店挤满朋友与客人。"}
+      ]
+    },
+    {
       "id": "underglow",
       "title": "地下世界大冒险",
       "cover": "images/underglow/p01.webp",
