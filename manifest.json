@@ -1,6 +1,25 @@
 {
   "themes": [
     {
+      "id": "cloudwhale",
+      "title": "云朵上的鲸鱼",
+      "cover": "images/cloudwhale/p01.webp",
+      "pages": [
+        {"img":"images/cloudwhale/p01.webp","c":7,"r":7,"caption":"晨光里的云港上，戴珊瑚缎带的小蓝鲸阿澜把散落云絮收成新云，鲸群集结待发，云路灯塔却暗着。"},
+        {"img":"images/cloudwhale/p02.webp","c":7,"r":7,"caption":"绯红云瀑峡谷里，一片泛着海蓝光、藏着白浪纹的透明云鳞从瀑顶坠下，阿澜用尾鳍稳稳接住。"},
+        {"img":"images/cloudwhale/p03.webp","c":7,"r":8,"caption":"靛蓝雷晶洞中，阿澜把云鳞举给领队鲸看，领队背上的古老云纹正与浪纹相合，它却轻轻摇头。"},
+        {"img":"images/cloudwhale/p04.webp","c":7,"r":8,"caption":"月白镜云湖边，阿澜把小玻璃铃系在云鳞上，独自离队沿湖缘游走。"},
+        {"img":"images/cloudwhale/p05.webp","c":7,"r":9,"caption":"翡翠彩虹云峡里，它顶着气流穿过螺旋气柱与彩色云阶，游向天空的另一端。"},
+        {"img":"images/cloudwhale/p06.webp","c":7,"r":9,"caption":"蜜橘云絮森林里，它拨开纤维藤网救出浅蓝小鲸，小鲸衔来更多云鳞跟上。"},
+        {"img":"images/cloudwhale/p07.webp","c":8,"r":10,"caption":"琥珀风车高原上，逆旋风卷散云鳞、卷走小鲸，阿澜横过身体挡在风暴前。"},
+        {"img":"images/cloudwhale/p08.webp","c":8,"r":10,"caption":"星砂环形云环下，云鳞沿轨道拼成发光纹路，指向中央云洞下隐约的蔚蓝海面。"},
+        {"img":"images/cloudwhale/p09.webp","c":8,"r":11,"caption":"珊瑚黄昏的浮空阶梯上，阿澜回望远处鲸群，驮起小鲸、收拢云鳞与玻璃铃转身回游。"},
+        {"img":"images/cloudwhale/p10.webp","c":8,"r":11,"caption":"虹光水汽工场里，它喷水汽把云鳞吹成发光云桥，鲸群合力把云路延伸到云洞边。"},
+        {"img":"images/cloudwhale/p11.webp","c":8,"r":12,"caption":"云洞之下，鲸群第一次看清蔚蓝海面与跃起的浪花，云鳞化作金雨，光顺云路点亮灯塔。"},
+        {"img":"images/cloudwhale/p12.webp","c":9,"r":12,"caption":"晨光里的云港重新启程，阿澜照旧收云絮，点亮的灯塔下，玻璃铃里多了一小片海蓝。"}
+      ]
+    },
+    {
       "id": "moonpost",
       "title": "月亮邮局与遗落的梦",
       "cover": "images/moonpost/p01.webp",
