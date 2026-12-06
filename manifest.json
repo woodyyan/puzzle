@@ -1,6 +1,25 @@
 {
   "themes": [
     {
+      "id": "littledragon",
+      "title": "不会喷火的小龙",
+      "cover": "images/littledragon/p01.webp",
+      "pages": [
+        {"img":"images/littledragon/p01.webp","c":7,"r":7,"caption":"龙巢练火台上，同伴们排队喷出火焰，小王子阿熠张嘴只吐出几缕白雾气泡，被侧目打量。"},
+        {"img":"images/littledragon/p02.webp","c":7,"r":7,"caption":"环形议事石厅里，老龙王与长老沉默环视，阿熠独自站在中央，琥珀吊坠垂落，只有白雾飘出。"},
+        {"img":"images/littledragon/p03.webp","c":7,"r":8,"caption":"巢口冰崖上，异常的冰晶风暴吞没成年龙的火、冻住山下森林，阿熠仰头看见落在爪上的冰晶微微发亮。"},
+        {"img":"images/littledragon/p04.webp","c":7,"r":8,"caption":"结冰的松林边缘，阿熠俯身呼出白雾，让一簇冰晶绽放成第一朵暖光花，救出冻住的雪兔。"},
+        {"img":"images/littledragon/p05.webp","c":7,"r":9,"caption":"冰封溪谷里，阿熠撒腿奔跑，爪尖划出一道暖金裂纹、沿路绽开发光冰花，冰下小鱼与芦苇重新显现。"},
+        {"img":"images/littledragon/p06.webp","c":7,"r":9,"caption":"雪压的树洞村落里，阿熠俯身把暖光花送进树洞，松鼠、刺猬与猫头鹰一家围上来。"},
+        {"img":"images/littledragon/p07.webp","c":8,"r":10,"caption":"风蚀冰拱上，阿熠攀着冰晶藤蔓把光点挂到高处，远处山顶的巨大冰核第一次显现。"},
+        {"img":"images/littledragon/p08.webp","c":8,"r":10,"caption":"寒风回旋的峡谷里，冰雾吹散已点亮的花、掀起小动物，阿熠张开还不能远飞的小翼横身挡住。"},
+        {"img":"images/littledragon/p09.webp","c":8,"r":11,"caption":"月光冰湖上，阿熠望见森林大半仍沉在蓝黑里，捧起琥珀吊坠转身朝山顶走去。"},
+        {"img":"images/littledragon/p10.webp","c":8,"r":11,"caption":"山顶冰核洞里，阿熠把琥珀吊坠按向巨大冰核，张嘴吹出没有火却温暖的光，冰核开始绽出暖光花。"},
+        {"img":"images/littledragon/p11.webp","c":8,"r":12,"caption":"整座森林的冰晶一起绽放成漫天暖光花，冰雾散去，阿熠与动物、龙群一同仰望。"},
+        {"img":"images/littledragon/p12.webp","c":9,"r":12,"caption":"恢复光亮的练火台上，阿熠照旧张嘴，这次让一朵冰花在爪上绽放，同伴与老龙王围看。"}
+      ]
+    },
+    {
       "id": "toykingdom",
       "title": "被遗忘的玩具王国",
       "cover": "images/toykingdom/p01.webp",
