@@ -1,6 +1,25 @@
 {
   "themes": [
     {
+      "id": "underglow",
+      "title": "地下世界大冒险",
+      "cover": "images/underglow/p01.webp",
+      "pages": [
+        {"img":"images/underglow/p01.webp","c":7,"r":7,"caption":"黄昏的麦田坡上，小田鼠阿栗追着一颗滚落的发光宝石钻进老树根裂缝。"},
+        {"img":"images/underglow/p02.webp","c":7,"r":7,"caption":"盘绕的树根竖井里，阿栗抱着宝石一路滑落，第一次望见地底的水晶森林。"},
+        {"img":"images/underglow/p03.webp","c":7,"r":8,"caption":"水晶森林里，阿栗举起宝石照出晶芽间一串向前的光点，决定循着光找路。"},
+        {"img":"images/underglow/p04.webp","c":7,"r":8,"caption":"地下瀑布前，阿栗把宝石护在怀里，踩着一顶顶发光蘑菇跳过水帘。"},
+        {"img":"images/underglow/p05.webp","c":7,"r":9,"caption":"发光蘑菇田的孢子雾里，阿栗掀开压住小晶匠的菌盖，第一次与地下居民对视。"},
+        {"img":"images/underglow/p06.webp","c":7,"r":9,"caption":"攀上螺旋水晶阶后，阿栗回望见凿在巨大岩壁上的层叠城市与水车。"},
+        {"img":"images/underglow/p07.webp","c":8,"r":10,"caption":"晶灯城的灯廊广场上，阿栗举起宝石，一排晶灯依次亮起，晶匠们围拢过来。"},
+        {"img":"images/underglow/p08.webp","c":8,"r":10,"caption":"大地震动、灯廊熄灭，阿栗抓住藤蔓朝沉睡的远古巨兽攀去。"},
+        {"img":"images/underglow/p09.webp","c":8,"r":11,"caption":"巨兽胸前，阿栗看清整座城建在它背上、光核只余暗淡的裂口，旁侧是一排空着的归途灯龛。"},
+        {"img":"images/underglow/p10.webp","c":8,"r":11,"caption":"阿栗爬进光核，把宝石按进裂口，暖光沿晶脉奔向全城，水车重新转动。"},
+        {"img":"images/underglow/p11.webp","c":8,"r":12,"caption":"巨兽睁开眼，晶匠们点亮灯廊、升起水晶阶梯，阿栗回头挥手踏上归途。"},
+        {"img":"images/underglow/p12.webp","c":9,"r":12,"caption":"黎明，阿栗从树根裂缝钻出麦田，颈间多了一枚小晶体吊坠，把一颗归途灯留在透着暖光的洞口。"}
+      ]
+    },
+    {
       "id": "littledragon",
       "title": "不会喷火的小龙",
       "cover": "images/littledragon/p01.webp",
