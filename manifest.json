@@ -1,6 +1,25 @@
 {
   "themes": [
     {
+      "id": "lastseed",
+      "title": "最后一颗种子",
+      "cover": "images/lastseed/p01.webp",
+      "pages": [
+        {"img":"images/lastseed/p01.webp","c":7,"r":7,"caption":"人类离开后，小机器人阿栓还每天擦拭码头舷窗，让泊位灯为再没回来的飞船亮着。"},
+        {"img":"images/lastseed/p02.webp","c":7,"r":7,"caption":"检修板下滚出一枚透明小盒，阿栓第一次看见里面那颗皱皱的种子。"},
+        {"img":"images/lastseed/p03.webp","c":7,"r":8,"caption":"阿栓把种子带进废弃育苗舱，找到一个正好能容下它的小育苗槽。"},
+        {"img":"images/lastseed/p04.webp","c":7,"r":8,"caption":"阿栓在回收管下接住一小杯冷凝水，给干硬的育苗垫留下一点湿气。"},
+        {"img":"images/lastseed/p05.webp","c":7,"r":9,"caption":"阿栓润开育苗垫，把那颗种子轻轻按进浅浅的小窝。"},
+        {"img":"images/lastseed/p06.webp","c":7,"r":9,"caption":"阿栓试着点亮育苗灯，灯管却只闪了一下，潮湿的育苗槽又凉了下来。"},
+        {"img":"images/lastseed/p07.webp","c":8,"r":10,"caption":"阿栓循着导管找到储能舱，发现最后那点电还留给空泊位的灯。"},
+        {"img":"images/lastseed/p08.webp","c":8,"r":10,"caption":"阿栓用手轮打开育苗舱的光闸，舷窗外却还在地球的阴影里。"},
+        {"img":"images/lastseed/p09.webp","c":8,"r":11,"caption":"阿栓扳开通往育苗舱的电路，把泊位灯的最后一份电留给了种子。"},
+        {"img":"images/lastseed/p10.webp","c":8,"r":11,"caption":"几个昼夜过去，育苗灯一点点变暗，阿栓仍守在还没有动静的湿土旁。"},
+        {"img":"images/lastseed/p11.webp","c":8,"r":12,"caption":"育苗灯彻底熄灭时，泥土轻轻拱开，露出两片嫩绿的子叶。"},
+        {"img":"images/lastseed/p12.webp","c":9,"r":12,"caption":"第一缕日光穿进育苗舱，阿栓擦亮玻璃，这一次是为了让小苗多晒一点太阳。"}
+      ]
+    },
+    {
       "id": "rooftopgarden",
       "title": "屋顶上的小花园",
       "cover": "images/rooftopgarden/p01.webp",
