@@ -1090,19 +1090,26 @@
     {id:"classic", title:"四季物语 · 经典图库", cover:"images/village1.webp", pages:CLASSIC_PAGES}
   ];
   // 仅重绘图更换缓存键；清单保留双端共用的资源路径，其他离线缓存不受影响。
-  function versionUnderglowImages(themes){
-    var theme=themes.find(function(t){ return t.id==="underglow"; });
-    if(theme) theme.pages.forEach(function(page){
-      if(/^images\/underglow\/p(?:03|06|07|08|09|11)\.webp$/.test(page.img)) page.img+="?v=4fde9c488950";
+  function versionRedrawnImages(themes){
+    themes.forEach(function(theme){
+      if(theme.id==="underglow") theme.pages.forEach(function(page){
+        if(/^images\/underglow\/p(?:03|06|07|08|09|11)\.webp$/.test(page.img)) page.img+="?v=4fde9c488950";
+      });
+      if(theme.id==="ant"){
+        if(/^images\/ant\/p\d{2}\.webp$/.test(theme.cover)) theme.cover+="?v=b1ba253be474";
+        theme.pages.forEach(function(page){
+          if(/^images\/ant\/p\d{2}\.webp$/.test(page.img)) page.img+="?v=b1ba253be474";
+        });
+      }
     });
     return themes;
   }
-  var THEMES = versionUnderglowImages(FALLBACK_THEMES);
+  var THEMES = versionRedrawnImages(FALLBACK_THEMES);
   // 部署到 Vercel 后读取真实 manifest.json；读取失败（如 file://）则保留兜底结构
   function loadManifest(){
     return fetch("manifest.json").then(function(r){ if(!r.ok) throw 0; return r.json(); })
       .then(function(m){
-        if(m && m.themes && m.themes.length){ THEMES=versionUnderglowImages(m.themes); }
+        if(m && m.themes && m.themes.length){ THEMES=versionRedrawnImages(m.themes); }
         else if(m && m.levels && m.levels.length){   // 兼容旧平铺格式
           THEMES=[{id:"classic",title:"四季物语",cover:m.levels[0].img,pages:m.levels}];
         }
