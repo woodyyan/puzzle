@@ -1116,6 +1116,12 @@
           if(/^images\/ant\/p\d{2}\.webp$/.test(page.img)) page.img+="?v=b1ba253be474";
         });
       }
+      if(theme.id==="bakery"){
+        if(/^images\/bakery\/p\d{2}\.webp$/.test(theme.cover)) theme.cover+="?v=faf12dac7609";
+        theme.pages.forEach(function(page){
+          if(/^images\/bakery\/p\d{2}\.webp$/.test(page.img)) page.img+="?v=faf12dac7609";
+        });
+      }
     });
     return themes;
   }

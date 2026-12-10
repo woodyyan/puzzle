@@ -4057,54 +4057,54 @@ module.exports = {
       "md5": "2d168baf456a627e921483428fa193ce"
     },
     "images/bakery/p01.webp": {
-      "bytes": 212192,
-      "hash": "357fc289f94bc796a7aa7c782e8b4cdc3a990d1de25d7bddbe87ee96e2c561ed",
-      "md5": "723e2a5fd025a70925a3d7841de25f00"
+      "bytes": 136506,
+      "hash": "9c1c53e0e6d509020b7f353a1dce3d2d209f18730990a437b5803b394a7aaef2",
+      "md5": "4e6b3e38cdbd1d9234ae255ac11fb2ca"
     },
     "images/bakery/p02.webp": {
-      "bytes": 190718,
-      "hash": "83299b07a1b7f68f907adc7fa3686871531560a3426dd3dfbd3ba70772f500c0",
-      "md5": "08ee67af2a2daa30b50cbf1f5597cffe"
+      "bytes": 119256,
+      "hash": "c5e882cce9ec8dd8301c34d258a5781ec90ec5ef7a42b14e853340d768e3f9c4",
+      "md5": "05a1dd944330504a05a4588037da90bd"
     },
     "images/bakery/p03.webp": {
-      "bytes": 189308,
-      "hash": "eb3be271a8daedbc5fdda7c7422d6e4bbe9f642f7e4f1712771163a77bf177be",
-      "md5": "e918e062a277ac77b598c2b7aac6c3a1"
+      "bytes": 132168,
+      "hash": "7df2ac39b952f18c2213ae06601b9246d6b1dff844d33976b81bef6f1b93b4e6",
+      "md5": "75c0aaca88e876f7f1a5f615e86b4246"
     },
     "images/bakery/p04.webp": {
-      "bytes": 175432,
-      "hash": "4f49147c680d17670c82494197100e74bc1ec1596b335390f2f806844c7cc755",
-      "md5": "c652e7116f8564a98b8f72532bda6808"
+      "bytes": 157336,
+      "hash": "bbf3cb93202fe09aa0ceeb450fdfd86fdf05328f703bb118cb678226b8db5835",
+      "md5": "968164dcd1226be19f168d19b71a025e"
     },
     "images/bakery/p05.webp": {
-      "bytes": 111810,
-      "hash": "c5a80f7ecaa43b34aac1da4bfe9f1e7a05ed669ebf8e104e858823799bcbd263",
-      "md5": "0a0c78c87906e20804cf3d4792583efd"
+      "bytes": 93656,
+      "hash": "69e46d3ea763729d712c05bcc853c787787cf45eca22f30b9f9bff2cace14ba2",
+      "md5": "c9161cad2b9a07936a053db5d632840e"
     },
     "images/bakery/p06.webp": {
-      "bytes": 161768,
-      "hash": "3765083b69f3b0152673c7eca1ebc3019f72a02eb44831fbcacfc98fb34f225d",
-      "md5": "3abbfbd11fd250e53be82e39bd6b6ee5"
+      "bytes": 75264,
+      "hash": "b087a56a6d204ce9f287a7f2e57e839d6f0528f987ac807f271cd5dbdd26e78c",
+      "md5": "802d04420a9f0ab5e7dd84926287a465"
     },
     "images/bakery/p07.webp": {
-      "bytes": 163960,
-      "hash": "01a1dbc4e0a66f1ec418cf516e0044fa6d6cf17be94c6404655b36c8c15d7af7",
-      "md5": "4d1a481a8063b0a1c14b7122712f4af0"
+      "bytes": 117340,
+      "hash": "bd5b8be15a989198fa74297576d8c33ab2baee8e8e914ee1ef35f6eec053b52d",
+      "md5": "efca0cf233a3b1f3c9edad32c6b0868c"
     },
     "images/bakery/p08.webp": {
-      "bytes": 158628,
-      "hash": "7e3c4a357d8f854f5cec563de5559e88149ae9083e7a905a694263eac19e8385",
-      "md5": "f163336cc71776923b5d7e02020cd66b"
+      "bytes": 98484,
+      "hash": "e843689de222783e5ba760f203699d49366d46ff541f9800571825cffbae2d69",
+      "md5": "019d95bc2c9c569c6d8471c013eaede1"
     },
     "images/bakery/p09.webp": {
-      "bytes": 137136,
-      "hash": "38eb727eeb8a73dc9b24c81336c98c251286b3b0ae350bb07ddcbf7f4ed57fbb",
-      "md5": "e4610874030229ec216bcb49db243f80"
+      "bytes": 116948,
+      "hash": "c3edf676f477c7a468a83917e9fa8f2b2e5f51582c1382b76fe157b7340dc92b",
+      "md5": "d4ac6d49422ccab51dbed29ea4f2a95b"
     },
     "images/bakery/p10.webp": {
-      "bytes": 122078,
-      "hash": "357e59d6cced6a7fa9601c098c27518a13dbcea4addd943b9fe501d211f5f53e",
-      "md5": "2e116b66eb7bd6e8c2fc81c26d401a60"
+      "bytes": 124396,
+      "hash": "4f2695d26810a577783feb3ca29233f30235882d793707325dc694357584141d",
+      "md5": "e9ec0f8280b3b748243a3e4561327ae4"
     },
     "images/sky/p03.webp": {
       "bytes": 98164,
@@ -4257,6 +4257,6 @@ module.exports = {
       "md5": "4e44b54f630b8d009e9cdf74fc3351af"
     }
   },
-  "contentVersion": "f2dd8f34e7b574b7",
+  "contentVersion": "ba6b68afa7eed4e5",
   "sourceHash": "7cedbb809f8ce29b2be43d90e79ad7413fd22e87161354eff66442681e9cc248"
 };
