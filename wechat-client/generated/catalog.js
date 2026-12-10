@@ -3717,9 +3717,9 @@ module.exports = {
       "md5": "9caaae845a0e842a136b1c0008179767"
     },
     "images/balloon/p03.webp": {
-      "bytes": 161400,
-      "hash": "e78df2b27b594e993cec265b3fa573cc44aa8a902f9fb8883fa047c8db8bdaab",
-      "md5": "6c2c97410024da423a825a54ebab0eb9"
+      "bytes": 180310,
+      "hash": "5919b9f1709f2d3ddec0fef71b08e37e4883e6cbc0b9abd016bb0f8af952aa05",
+      "md5": "ecc607dd6f77188abb00101234dd3382"
     },
     "images/balloon/p04.webp": {
       "bytes": 188118,
@@ -3727,9 +3727,9 @@ module.exports = {
       "md5": "5e11ae83ff84074636defde29b1676e8"
     },
     "images/balloon/p05.webp": {
-      "bytes": 231034,
-      "hash": "a9f0c689151e20270faa5e0933c656ffaf8a7921f4adc2fe0e9e50fcea2dd6b7",
-      "md5": "90c30d8f57b80ffcf8dd1f25c36be065"
+      "bytes": 217276,
+      "hash": "450583c06e17129088244d9e1d79c50b90adb00b9a6f4faf33f261bc9ac56cc3",
+      "md5": "26193d2b98d075e854c3af12e3e2231a"
     },
     "images/balloon/p06.webp": {
       "bytes": 225266,
@@ -3747,24 +3747,24 @@ module.exports = {
       "md5": "ae532f369ee4b01ce7109432cbed02da"
     },
     "images/balloon/p09.webp": {
-      "bytes": 156994,
-      "hash": "57a8c1437b7b245b26ce9c0621faf349906dd1915570219d171dcd9a7fc25bdb",
-      "md5": "7849d8cca7eabcb22b64a7792f2d5978"
+      "bytes": 194014,
+      "hash": "1db85f001395188325a8e0cde6f19da57eeb545ed448ec84b9fc0ee5d77f235b",
+      "md5": "bbb26aad661b29eef63ebaf3b0adcf5d"
     },
     "images/balloon/p10.webp": {
-      "bytes": 251646,
-      "hash": "1d082b78a0c251801d3f5e876a865e4e3cb13b20abe84c805ae23ec0f11cfd84",
-      "md5": "75e8c415798cd5d353bb936636ee2f93"
+      "bytes": 212028,
+      "hash": "d372a5d7b47361280fc2b7dd513390734ac30d099564e37c082b4294196a2aa5",
+      "md5": "45746d669e294e80cf6b4e33e1c4d8bd"
     },
     "images/balloon/p11.webp": {
-      "bytes": 164296,
-      "hash": "aaba7b6f07daaa8fec3c04833cce166a5aac5ced4c0aaa291f70eeefe4659b2d",
-      "md5": "3710324b7c7539e898c1c18df4166301"
+      "bytes": 196110,
+      "hash": "e3a8fe3e4e51b16155e4c47293094bf322e6573df2c9e70d65b417bb8bb1ec9b",
+      "md5": "06ef0fd0ad0116eb3b2d19ba4c327790"
     },
     "images/balloon/p12.webp": {
-      "bytes": 244088,
-      "hash": "c6da63f79fde85b4983e36fbbc21cfb8bc8ee6caf6c9aaa718defbc511fce991",
-      "md5": "6084b7706f2ff1ce800fee94089314b5"
+      "bytes": 185120,
+      "hash": "a970d6632c937b1b5103108ed2a382051707406e6a876a4b5cecc7b773f451c8",
+      "md5": "dcfb1fad3ea16cdbe847ff1ff3fda854"
     },
     "images/mail/p01.webp": {
       "bytes": 87714,
@@ -4257,6 +4257,6 @@ module.exports = {
       "md5": "4e44b54f630b8d009e9cdf74fc3351af"
     }
   },
-  "contentVersion": "ba6b68afa7eed4e5",
+  "contentVersion": "1dbd33da36001178",
   "sourceHash": "7cedbb809f8ce29b2be43d90e79ad7413fd22e87161354eff66442681e9cc248"
 };

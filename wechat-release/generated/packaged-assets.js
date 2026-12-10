@@ -2543,9 +2543,9 @@ module.exports = {
     "images/balloon/p03.webp": {
       "path": "groups/g02/images/balloon/p03.jpg",
       "themeId": "balloon",
-      "bytes": 59211,
-      "hash": "8c899d0f0d408e9a952017afdb0b14c6168495b43e67888e8afe482e78d14774",
-      "sourceHash": "e78df2b27b594e993cec265b3fa573cc44aa8a902f9fb8883fa047c8db8bdaab",
+      "bytes": 52448,
+      "hash": "9c2bb7607feaa267e3b5a0b95cf30cda5338e4af469c0ff41fb713a10af507cd",
+      "sourceHash": "5919b9f1709f2d3ddec0fef71b08e37e4883e6cbc0b9abd016bb0f8af952aa05",
       "width": 402,
       "height": 600,
       "sourceWidth": 805,
@@ -2565,9 +2565,9 @@ module.exports = {
     "images/balloon/p05.webp": {
       "path": "groups/g02/images/balloon/p05.jpg",
       "themeId": "balloon",
-      "bytes": 73037,
-      "hash": "523a6acf705f2b4c66f5052a265b3192609f240dd8d73fd0afd5b9cab47119eb",
-      "sourceHash": "a9f0c689151e20270faa5e0933c656ffaf8a7921f4adc2fe0e9e50fcea2dd6b7",
+      "bytes": 59033,
+      "hash": "65cee77f66db29831d98aa4ac1b491f6d4fe723be015ba45e6296a0b9778bb58",
+      "sourceHash": "450583c06e17129088244d9e1d79c50b90adb00b9a6f4faf33f261bc9ac56cc3",
       "width": 402,
       "height": 600,
       "sourceWidth": 805,
@@ -2609,9 +2609,9 @@ module.exports = {
     "images/balloon/p09.webp": {
       "path": "groups/g02/images/balloon/p09.jpg",
       "themeId": "balloon",
-      "bytes": 54887,
-      "hash": "48f298c1ebc7095285acc73120b400badc1d67758b7d7f795a5b8b068eff8a55",
-      "sourceHash": "57a8c1437b7b245b26ce9c0621faf349906dd1915570219d171dcd9a7fc25bdb",
+      "bytes": 54034,
+      "hash": "a2efaa0aaadf2d3ae9ebe07607ddeaf42e84602183aad24c27b4c8f564143402",
+      "sourceHash": "1db85f001395188325a8e0cde6f19da57eeb545ed448ec84b9fc0ee5d77f235b",
       "width": 402,
       "height": 600,
       "sourceWidth": 805,
@@ -2620,9 +2620,9 @@ module.exports = {
     "images/balloon/p10.webp": {
       "path": "groups/g02/images/balloon/p10.jpg",
       "themeId": "balloon",
-      "bytes": 73891,
-      "hash": "2a93772b35c6e7277ca44cc333ed5ea2685a1af75d474e251cb6762ed1120f74",
-      "sourceHash": "1d082b78a0c251801d3f5e876a865e4e3cb13b20abe84c805ae23ec0f11cfd84",
+      "bytes": 59402,
+      "hash": "bc4d8b9fa4b7a355b06a7955d0f2d816b315f57bf7b580602fe511a06f4ee6a6",
+      "sourceHash": "d372a5d7b47361280fc2b7dd513390734ac30d099564e37c082b4294196a2aa5",
       "width": 402,
       "height": 600,
       "sourceWidth": 805,
@@ -2631,9 +2631,9 @@ module.exports = {
     "images/balloon/p11.webp": {
       "path": "groups/g02/images/balloon/p11.jpg",
       "themeId": "balloon",
-      "bytes": 55879,
-      "hash": "7df9b5128ade0f2f8a2780165094ebaaadbe85ce738bcf14b3e181da4529ff31",
-      "sourceHash": "aaba7b6f07daaa8fec3c04833cce166a5aac5ced4c0aaa291f70eeefe4659b2d",
+      "bytes": 54113,
+      "hash": "d2298f7d8df06f2e3cacd7ac0df3ebac043c1e72144d3fb3d29893b8b500908d",
+      "sourceHash": "e3a8fe3e4e51b16155e4c47293094bf322e6573df2c9e70d65b417bb8bb1ec9b",
       "width": 402,
       "height": 600,
       "sourceWidth": 805,
@@ -2642,9 +2642,9 @@ module.exports = {
     "images/balloon/p12.webp": {
       "path": "groups/g02/images/balloon/p12.jpg",
       "themeId": "balloon",
-      "bytes": 73786,
-      "hash": "69fe6f5f02b54638d2f13263ccbdbbd4f83f79b26301654842bd572a4aa645ac",
-      "sourceHash": "c6da63f79fde85b4983e36fbbc21cfb8bc8ee6caf6c9aaa718defbc511fce991",
+      "bytes": 52001,
+      "hash": "ed695ca9f795af7617039cd4b741c8da510740688809e38c7df7d26694006d4f",
+      "sourceHash": "a970d6632c937b1b5103108ed2a382051707406e6a876a4b5cecc7b773f451c8",
       "width": 402,
       "height": 600,
       "sourceWidth": 805,
@@ -4145,7 +4145,7 @@ module.exports = {
   },
   "packageBytes": {
     "g01": 1638926,
-    "g02": 1159669,
+    "g02": 1100009,
     "g03": 1669303,
     "g04": 1744398,
     "g05": 1600543,
@@ -4155,5 +4155,5 @@ module.exports = {
     "g09": 1822518,
     "g10": 1825525
   },
-  "contentVersion": "4dd8257fdc11072c"
+  "contentVersion": "2a0971d3efe84f43"
 };
