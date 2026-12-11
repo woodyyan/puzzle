@@ -1140,6 +1140,12 @@
       if(theme.id==="balloon") theme.pages.forEach(function(page){
         if(/^images\/balloon\/p(?:03|05|09|10|11|12)\.webp$/.test(page.img)) page.img+="?v=f64f33133ac7";
       });
+      if(theme.id==="bridge"){
+        if(/^images\/bridge\/p\d{2}\.webp$/.test(theme.cover)) theme.cover+="?v=ec49a7e14ac2";
+        theme.pages.forEach(function(page){
+          if(/^images\/bridge\/p\d{2}\.webp$/.test(page.img)) page.img+="?v=ec49a7e14ac2";
+        });
+      }
     });
     return themes;
   }

@@ -3467,64 +3467,64 @@ module.exports = {
       "md5": "60f90ef68646dbe4b9f0c86931f8d8f2"
     },
     "images/bridge/p01.webp": {
-      "bytes": 193106,
-      "hash": "672efee3f9edcd11c9ab2438fded7c3f6b6a1cb2f705e45b0272d25709239fdc",
-      "md5": "c9943c6ff697207724638a50893ee6b9"
+      "bytes": 157348,
+      "hash": "5a10badac316eb45f04ee0871fb66dbf019f063c60936558b8d8c3197e207dc7",
+      "md5": "c4ce4c19bfbeb53757b2374c63c3795c"
     },
     "images/bridge/p02.webp": {
-      "bytes": 193208,
-      "hash": "91a45e86cabde232f2d483e7b01be1c32a8a93baa15f0e9fbf7ed0da449e0f9e",
-      "md5": "b05f4df20cf5f6e7e80d11b6c7fd9066"
+      "bytes": 169544,
+      "hash": "91a56714a7c9412d368aa427df9301cb5ca61912399c52959f95e80e8ea32aa6",
+      "md5": "c95b78356c6e75784b49f073f5bc4e0b"
     },
     "images/bridge/p03.webp": {
-      "bytes": 95284,
-      "hash": "dfe9ce606ee975e11ba07d4d57f08f619f4dec584e6f87d05322ec44ef4ce72f",
-      "md5": "316d161c52654601991e826a538c8d39"
+      "bytes": 148848,
+      "hash": "d69fce4e64ed32fce0922273b6c7b7e207747c0bac4e9e73156e0081b45b6fce",
+      "md5": "b591ef911207e017bbc7dd9707e73ac2"
     },
     "images/bridge/p04.webp": {
-      "bytes": 125954,
-      "hash": "61261142f9ef73b8d849a998b7a614bd40e8e8fc042777c5dd2b72a34c43b9cc",
-      "md5": "85204e51337be7f9971ba3d5cda3e73c"
+      "bytes": 153642,
+      "hash": "7cd47b1877192e78d83ef5c8efebb34c246540d96b83a799a33569dab1001242",
+      "md5": "6ea15ee2ed101845bb59e2be6e0ace41"
     },
     "images/bridge/p05.webp": {
-      "bytes": 94116,
-      "hash": "59020ab09e4bcf5fb2a23c47683fdb4f61492209e5e635e9a629ef5ff9f3b735",
-      "md5": "49025907dc8ab64798e3c8ecc740d23a"
+      "bytes": 129396,
+      "hash": "688fa946e4eef04c476787d707f7cf80edd42119bff6af070bd379c7bbaabd15",
+      "md5": "23a50115713d97241c213c679d54c299"
     },
     "images/bridge/p06.webp": {
-      "bytes": 126746,
-      "hash": "992db2a2f77464ef71feae8956d194b480bfb6341cafc162e397bce5901c9434",
-      "md5": "d0aa5faac89bfc6c45a71b23c273e9f8"
+      "bytes": 147252,
+      "hash": "403f59284bdcd48ce40021f681310aa04c56e68f3a5473be2eec3b99c1c65be9",
+      "md5": "74f675d40e582d21bd575ad99439cc49"
     },
     "images/bridge/p07.webp": {
-      "bytes": 146092,
-      "hash": "f83c7ebfe6f86a7106b7675f0dae45e3aac727fa44eaf27891d9170141fea320",
-      "md5": "cdd520f54602dc1ea2e7706a77fd5192"
+      "bytes": 164810,
+      "hash": "155ee8568bc91d05e433d98b0e609c799a08577b55a86b2bf3deda039dc841d3",
+      "md5": "78ca1dee8e3d45938a2bc2bcf6b725e7"
     },
     "images/bridge/p08.webp": {
-      "bytes": 117230,
-      "hash": "7d168fb6ed4bcf9c9bd0edbd36dc91853d974a429cfa05f3c902f3e6dd36795d",
-      "md5": "deb7d9cf4fe3d0f02829059e70762a46"
+      "bytes": 142306,
+      "hash": "f06c5eb9167d567073662b564ca3c12bd6be94a3c496395ab87b7ffa9678789b",
+      "md5": "8adff4185c2a910fd06b5d64fb43017f"
     },
     "images/bridge/p09.webp": {
-      "bytes": 130522,
-      "hash": "c3da4b2c24fc5b7caa412ceb22027b8bed9c1681e33b900dbd8e55946dbc0812",
-      "md5": "3629e8adffbeeed7e9dc724fa6be2296"
+      "bytes": 157036,
+      "hash": "895253d31c20c25d23ef914e2a1c0b163c194279dd3502c37d465efc8b0ec191",
+      "md5": "bb746ef61627750b437e579ec4c5b352"
     },
     "images/bridge/p10.webp": {
-      "bytes": 158724,
-      "hash": "c19de7df3b3e8a1bc7e43d5c86bbd2254e5e4d7ff105d443c5beb3bf2711109f",
-      "md5": "8bc0eef2878f331de4b416cd6fd2cc94"
+      "bytes": 127400,
+      "hash": "7e55f89f009557ed74425198c853174a8a6adc7fb675c1351f433ee0fcfc7987",
+      "md5": "7c6abc97f8076ec25835ecfb957d4a1f"
     },
     "images/bridge/p11.webp": {
-      "bytes": 165020,
-      "hash": "47211a3b8a0f0c123d56dc0c23566c0d5263155a2271709523bd2b9bd3fe8599",
-      "md5": "af2ad711cf4487f26377c3e5e9e5f78e"
+      "bytes": 169986,
+      "hash": "8cf1fd546511fd3819d7ef611865eb890f3c5df8c5b0fb7cabffb85b6f5971d2",
+      "md5": "dc2ff646730a8c7994e9cd6b8f591ac1"
     },
     "images/bridge/p12.webp": {
-      "bytes": 124416,
-      "hash": "cf693e9084d20660e81e8ade9a5061a0c757762edc9e8822c3f5c28fb570fe68",
-      "md5": "7225d82ba003621b22cda0170a1cff82"
+      "bytes": 128430,
+      "hash": "52a4ee41ce7cc8cd415fc8454c2db2c2edbf49891525c9e48a7a2d61839987c8",
+      "md5": "38565141746ffb5fa16fc2efa2b35d12"
     },
     "images/robot/p01.webp": {
       "bytes": 131830,
@@ -4257,6 +4257,6 @@ module.exports = {
       "md5": "4e44b54f630b8d009e9cdf74fc3351af"
     }
   },
-  "contentVersion": "1dbd33da36001178",
+  "contentVersion": "af0c2e07966d5dd8",
   "sourceHash": "7cedbb809f8ce29b2be43d90e79ad7413fd22e87161354eff66442681e9cc248"
 };
