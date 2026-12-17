@@ -1143,6 +1143,12 @@
           if(/^images\/bakery\/p\d{2}\.webp$/.test(page.img)) page.img+="?v=faf12dac7609";
         });
       }
+      if(theme.id==="library"){
+        if(/^images\/library\/p\d{2}\.webp$/.test(theme.cover)) theme.cover+="?v=07d0a3c0d6e5";
+        theme.pages.forEach(function(page){
+          if(/^images\/library\/p\d{2}\.webp$/.test(page.img)) page.img+="?v=07d0a3c0d6e5";
+        });
+      }
       if(theme.id==="balloon") theme.pages.forEach(function(page){
         if(/^images\/balloon\/p(?:03|05|09|10|11|12)\.webp$/.test(page.img)) page.img+="?v=f64f33133ac7";
       });
