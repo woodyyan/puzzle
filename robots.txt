@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://puzzle.woodyyan.com/sitemap.xml
